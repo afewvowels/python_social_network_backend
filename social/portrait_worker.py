@@ -44,7 +44,10 @@ FLUX_SUFFIX = (" A realistic, ordinary-looking person photographed casually, not
 
 def build_flux_prompt(sheet):
     """FLUX has no negative prompt, so the sheet's portrait_negative becomes a plain 'do not' sentence."""
-    text = build_prompt(sheet).rstrip(". ") + "." + FLUX_SUFFIX
+    # A full portrait_prompt override (a radio tower, a dated glamour headshot) is used as written,
+    # without the "ordinary-looking person" suffix.
+    suffix = " No text, watermark, logo or border." if sheet.get("portrait_prompt") else FLUX_SUFFIX
+    text = build_prompt(sheet).rstrip(". ") + "." + suffix
     if sheet.get("portrait_negative"):
         text += " Do not show: " + sheet["portrait_negative"] + "."
     return text

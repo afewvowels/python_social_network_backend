@@ -24,6 +24,8 @@ occupation_limits:
   public librarian: 2
   small-town newspaper reporter: 2
   pretzel stand clerk at the mall: 2
+  late-night radio host: 1
+  radio station (official account): 1
 
 occupations:
   # old town / trades
@@ -67,6 +69,8 @@ occupations:
   - yoga teacher
   - community college student
   - small-town newspaper reporter
+  - late-night radio host
+  - radio station (official account)
   - unemployed (between things)
   - unknown
 
