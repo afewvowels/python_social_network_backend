@@ -29,7 +29,7 @@ import random
 import re
 
 from . import db
-from .feedtest import ROOT, load_world, persona_block
+from .feedtest import ROOT, judge_likes, load_world, persona_block
 from .llm import LLM
 
 
@@ -317,11 +317,15 @@ def main():
         print(f"\n📷 {i + 1} ({p['style']}): {p['prompt']}\n   caption: {p['caption']}")
 
     promo_author = byline_p if (byline_p and section["byline"] == "resident") else by_handle.get(cfg.get("promo_handle"))
-    promo_text = None
+    promo_text, promo_likes = None, []
     if promo_author:
         promo_text, r = promo_post(llm, args.model, world, cfg, promo_author, article, section)
         cost += r.cost or 0
         print(f"\n@{promo_author['handle']}: {promo_text}")
+        # Townsfolk heart the promo post like any other post (no heart budget: the paper is a big deal).
+        promo_likes = judge_likes(llm, args.model, world, {"id": "promo", "text": promo_text}, promo_author,
+                                  personas, by_handle, rng, "none")
+        print(f"   ♥ {len(promo_likes)}: {', '.join('@' + h for h in promo_likes) or 'nobody'}")
     print(f"\ncost ${cost:.4f}")
     if args.dry_run:
         return
@@ -338,8 +342,12 @@ def main():
             cur.execute("""INSERT INTO article_photos (article_id, position, prompt, style, caption, credit)
                            VALUES (%s, %s, %s, %s, %s, %s)""", (aid, i, p["prompt"], p["style"], p["caption"], p["credit"]))
         if promo_text:
-            cur.execute("""INSERT INTO posts (persona_id, text, model, article_id) VALUES (%s, %s, %s, %s)""",
+            cur.execute("""INSERT INTO posts (persona_id, text, model, article_id) VALUES (%s, %s, %s, %s) RETURNING id""",
                         (persona_ids[promo_author["handle"]], promo_text, args.model, aid))
+            promo_id = cur.fetchone()[0]
+            for h in promo_likes:
+                cur.execute("""INSERT INTO reactions (post_id, persona_id, kind) VALUES (%s, %s, 'like')
+                               ON CONFLICT DO NOTHING""", (promo_id, persona_ids[h]))
     conn.commit()
     print(f"\nSaved as article {aid} with {len(photos)} photo(s) queued for the GPU tower.")
 
