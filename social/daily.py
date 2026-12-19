@@ -110,17 +110,24 @@ def main():
     has_paper = conn.execute("SELECT count(*) FROM articles WHERE edition = %s", (today,)).fetchone()[0] > 0
     print(f"{now:%Y-%m-%d %H:%M} {args.world}: target {target} posts today, {made} made, {due} due by now; "
           f"Herald {'out' if has_paper else 'not out yet'}", flush=True)
+    # End this read before anything else touches the schema: an open transaction here holds locks
+    # that the Herald's schema check (a separate process) would wait on forever.
+    conn.commit()
     if args.status:
         return
 
     # 1. The morning paper.
     if not has_paper and not args.no_herald and now.hour >= cfg.get("herald_hour", 7) and "herald" in world:
-        cmd = [sys.executable, "-m", "social.herald", "--world", args.world, "--model", model,
+        cmd = [sys.executable, "-u", "-m", "social.herald", "--world", args.world, "--model", model,
                "--date", today.isoformat()]
         print("Publishing the Herald...", flush=True)
-        r = subprocess.run(cmd, cwd=ROOT)
-        if r.returncode:
-            print(f"  ! Herald failed (exit {r.returncode}); will retry next tick", flush=True)
+        conn.commit()
+        try:
+            r = subprocess.run(cmd, cwd=ROOT, timeout=20 * 60)
+            if r.returncode:
+                print(f"  ! Herald failed (exit {r.returncode}); will retry next tick", flush=True)
+        except subprocess.TimeoutExpired:
+            print("  ! Herald took over 20 minutes and was stopped; will retry next tick", flush=True)
 
     # 2. Posts, to catch up with today's schedule.
     todo = min(due - made, cfg.get("max_per_tick", 12))

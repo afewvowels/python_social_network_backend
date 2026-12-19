@@ -11,3 +11,5 @@ WorkingDirectory=/home/keith/python_social_network_backend
 # Secrets (OPENROUTER_API_KEY, DATABASE_URL) are read from .env in the working directory.
 ExecStart=/home/keith/python_social_network_backend/.venv/bin/python -m social.daily --world kooknet
 TimeoutStartSec=45min
+# Print lines to the journal as they happen instead of in a lump at the end.
+Environment=PYTHONUNBUFFERED=1

@@ -24,6 +24,7 @@ class LLM:
         self.client = OpenAI(
             base_url=base_url or os.environ.get("LLM_BASE_URL", "https://openrouter.ai/api/v1"),
             api_key=api_key or os.environ.get("OPENROUTER_API_KEY") or os.environ.get("LLM_API_KEY"),
+            timeout=180,      # a stuck request fails after 3 minutes instead of hanging the daily loop
         )
 
     def chat(self, model: str, system: str, user: str, temperature: float = 0.9,

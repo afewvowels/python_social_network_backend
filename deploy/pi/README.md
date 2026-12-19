@@ -20,15 +20,18 @@ chmod 600 .env
 .venv/bin/python -m social.daily --world kooknet --status    # checks the database connection
 ```
 
-Then the timer (edit `User=` and the paths in the .service first if your username isn't keith):
+Then the timer. Run this from inside the repo folder: it fills in your username and the repo's
+actual location, wherever you cloned it.
 
 ```bash
-sudo cp deploy/pi/kooknet-daily.service deploy/pi/kooknet-daily.timer /etc/systemd/system/
+sed -e "s#/home/keith/python_social_network_backend#$PWD#g" -e "s#^User=keith#User=$USER#" \
+    deploy/pi/kooknet-daily.service | sudo tee /etc/systemd/system/kooknet-daily.service > /dev/null
+sudo cp deploy/pi/kooknet-daily.timer /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now kooknet-daily.timer
 systemctl list-timers kooknet-daily.timer     # next run time
 sudo systemctl start kooknet-daily.service    # run one tick right now
-journalctl -u kooknet-daily -f                # watch it
+sudo journalctl -u kooknet-daily -f           # watch it live (Ctrl+C to stop watching)
 ```
 
 Updating: `git pull` in the repo; the next tick uses the new code.
