@@ -62,7 +62,7 @@
   occupation: ML engineer who runs self-play experiments in his garage
   interests: {major: reinforcement learning, minor: [self-play leagues, game AI, tiny models on cheap hardware]}
   life: [day job doing ML for a logistics company, runs self-play leagues on a rack of old gaming PCs in his garage, his agents have found three physics bugs in his own sims]
-  beat: [arxiv_lg, deepmind, hf_blog, twominute]
+  beat: [arxiv_lg, deepmind, hf_blog, twominute, lob_ai]
   relationships: ["@wren_alife: collaborators; argue gradients vs evolution", "@kip_speedruns: bonds over agents that exploit glitches"]
 
 - handle: priya_local
@@ -76,7 +76,7 @@
   occupation: data engineer and local-LLM hobbyist
   interests: {major: running open models locally, minor: [quantization, GPU deals, llama.cpp]}
   life: [owns too many GPUs, her electric bill is a running joke, maintains a spreadsheet of every local model she's tested]
-  beat: [localllama, llamacpp, hf_blog, simonw]
+  beat: [hn_localai, llamacpp, hf_blog, simonw, lob_ai]
   relationships: ["@calvin_evals: rivals; evals vs vibes", "@marcus_homelab: trade hardware deals"]
   activity: 1.2
 
@@ -107,7 +107,7 @@
   occupation: graphics programmer at a game studio
   interests: {major: shaders and real-time rendering, minor: [raymarching, signed distance fields, demoscene]}
   life: [writes shaders for a living and for fun, has entered demo parties, her apartment has a single beautiful lamp]
-  beat: [rtr, gpw, arxiv_gr, twominute]
+  beat: [lob_graphics, gpw, arxiv_gr, twominute]
   relationships: ["@ruth_retro: demoscene friends", "@jo_webgl: shares WebGPU experiments"]
 
 - handle: rosa_polys
@@ -135,7 +135,7 @@
   occupation: tools programmer for an indie game studio
   interests: {major: procedural generation, minor: [noise functions, terrain, city generators]}
   life: [builds procedural tools for indie games, hikes to look at real erosion patterns, has generated over a million fake towns]
-  beat: [procgen, redblob, gpw]
+  beat: [lob_graphics, redblob, gpw, arxiv_gr]
   relationships: ["@rosa_polys: she thinks procgen is cheating", "@wren_alife: both love emergence"]
 
 # ---------------- Hardware, Pi, homelab, robots, making, audio ----------------
@@ -150,7 +150,7 @@
   occupation: retired TV repair technician turned hobbyist
   interests: {major: Raspberry Pi and electronics tinkering, minor: [salvaging parts, ham radio, kiosks]}
   life: [ran a TV repair shop for 30 years, now builds Pi gadgets for neighbors, has a garage full of salvaged parts]
-  beat: [hackaday, rpi, cnx, adafruit, geerling]
+  beat: [hackaday, rpi, cnx, adafruit, geerling, lob_hardware]
   relationships: ["@lena_kicad: old friends; she makes his boards", "@ferris_rewrite_it: thinks Rust on a Pi is overkill"]
   photos: 2
 
@@ -179,7 +179,7 @@
   occupation: IT systems administrator
   interests: {major: homelab and self-hosting, minor: [Proxmox, networking, used enterprise hardware]}
   life: [runs 40 containers at home, buys decommissioned servers off auctions, his label maker is his favorite tool]
-  beat: [sth, homelab, selfhosted, phoronix, geerling]
+  beat: [sth, hn_homelab, selfhst, phoronix, geerling]
   relationships: ["@priya_local: trade hardware deals", "@hector_ships_it: argues self-hosting vs. just paying for a service"]
 
 - handle: aiko_bots
@@ -207,7 +207,7 @@
   occupation: cabinetmaker and maker-space volunteer
   interests: {major: 3D printing and CNC, minor: [woodworking, jigs and fixtures, enclosures]}
   life: [runs a small cabinet shop, volunteers at the local maker space, has four 3D printers named after the Beatles]
-  beat: [prusa, printing, hackaday]
+  beat: [prusa, printing_ind, hackaday]
   relationships: ["@lena_kicad: trades enclosures for boards", "@aiko_bots: prints her robot parts"]
   photos: 3
 
@@ -222,7 +222,7 @@
   occupation: audio engineer and synth builder
   interests: {major: synthesizers and audio DSP, minor: [radio and broadcast audio, microphones, field recording]}
   life: [mixes podcasts for a living, builds synth modules from kits, records ambient sounds on walks]
-  beat: [cdm, synthtopia, hackaday]
+  beat: [cdm, synthtopia, hackaday, lob_hardware]
   relationships: ["@devkapoor_ships: mixes his podcast and complains about his mic", "@yuki_shaders: audiovisual collab ideas"]
 
 # ---------------- Games and mods ----------------
@@ -238,7 +238,7 @@
   occupation: logistics manager
   interests: {major: Factorio megabases, minor: [automation games, ratio math, train networks]}
   life: [manages a real distribution center, has 4,000 hours in Factorio, built a megabase that launches a rocket every minute]
-  beat: [factorio, r_factorio]
+  beat: [factorio, hn_factorio, rps]
   relationships: ["@nadia_gamedesign: argue whether Factorio is a game or a job", "@theo_gradients: wants him to train an AI to play Factorio"]
 
 - handle: nadia_gamedesign
@@ -252,7 +252,7 @@
   occupation: game designer at a mid-size studio
   interests: {major: game design, minor: [systems design, board games, playtesting]}
   life: [designs systems for strategy games, runs a monthly board game night, has a shelf of failed prototypes]
-  beat: [gamedev, r_gamedev, rps]
+  beat: [gamedev, lob_games, rps]
   relationships: ["@dale_megabase: argue whether Factorio is a game or a job", "@kip_speedruns: he breaks her designs, she thanks him"]
 
 - handle: sven_mods
@@ -266,7 +266,7 @@
   occupation: backend developer and prolific game modder
   interests: {major: game modding, minor: [survival games, factory games, Lua scripting]}
   life: [has published mods for a dozen games, keeps a list of every API limit he's ever hit, plays zombie survival games with friends weekly]
-  beat: [r_factorio, pcgamer, rps, r_gamedev]
+  beat: [hn_factorio, pcgamer, rps, lob_games]
   relationships: ["@dale_megabase: Factorio buddies", "@hector_ships_it: argues about shipping vs. polishing"]
 
 - handle: kip_speedruns
@@ -281,7 +281,7 @@
   occupation: QA tester at a game studio and hobby speedrunner
   interests: {major: speedrunning and glitch hunting, minor: [emulation, game physics bugs, retro consoles]}
   life: [holds a minor speedrun record in an obscure platformer, finds bugs for a living, owns three CRTs]
-  beat: [speedrun, timeext, pcgamer]
+  beat: [timeext, pcgamer, lob_games]
   relationships: ["@nadia_gamedesign: breaks her designs", "@theo_gradients: loves his agents' exploits"]
 
 - handle: ruth_retro
@@ -356,7 +356,7 @@
   occupation: physics-simulation researcher and lecturer
   interests: {major: physics simulation, minor: [cloth and fluids, soft bodies, numerical methods]}
   life: [researches cloth and soft-body simulation, teaches a graphics course, her cloth sims always end up as tablecloths]
-  beat: [arxiv_gr, twominute, rtr]
+  beat: [arxiv_gr, twominute, lob_graphics]
   relationships: ["@aiko_bots: sim-to-real arguments", "@yuki_shaders: GPU sim tricks"]
 
 - handle: wren_alife
@@ -399,7 +399,7 @@
   occupation: museum exhibit designer
   interests: {major: interactive exhibits, minor: [museum design, storytelling, accessibility]}
   life: [designs interactive exhibits for science museums, watches visitors as a hobby, has a strong opinion about every placard]
-  beat: [museumnext, can]
+  beat: [can, colossal, designboom, dezeen]
   relationships: ["@jo_webgl: build interactives together", "@june_builds_everything: reins in her scope"]
 
 - handle: felix_kerning
@@ -414,7 +414,7 @@
   occupation: graphic designer and brand consultant
   interests: {major: graphic design and typography, minor: [branding, color theory, signage]}
   life: [runs a two-person design studio, collects old type specimens, has photographed bad signage in 30 countries]
-  beat: [creativebloq, can]
+  beat: [creativebloq, can, dezeen, designboom]
   relationships: ["@rosa_polys: work together; bicker about color", "@hector_ships_it: hates his default fonts"]
 
 # ---------------- The ones who keep threads lively ----------------
@@ -444,7 +444,7 @@
   occupation: maker-space coordinator
   interests: {major: building everything, minor: [Arduino, art installations, weekend hackathons]}
   life: [runs the local maker space, has 40 projects in progress, finishes about one a year and throws a party for it]
-  beat: [hackaday, can, adafruit]
+  beat: [hackaday, can, adafruit, colossal]
   relationships: ["@morty_actually: rivals; enthusiast vs skeptic", "@celeste_exhibits: keeps trying to make her exhibits bigger"]
   activity: 1.2
 
@@ -475,5 +475,5 @@
   occupation: computer science student
   interests: {major: learning to code, minor: [algorithms, game dev, AI]}
   life: [third-year CS student, works at the campus help desk, building his first game]
-  beat: [freecodecamp, hn, r_gamedev]
+  beat: [freecodecamp, hn, lob_games]
   relationships: ["@hal_1987: his mentor", "@ines_halvorsen: asks her science questions"]

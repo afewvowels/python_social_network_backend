@@ -16,6 +16,7 @@ The stories wait in `news_items`; the daily loop posts them through the day.
   py -m social.wire --world braintrust --force          # run again anyway (adds more stories)
 """
 import argparse
+import calendar
 import datetime as dt
 import html
 import json
@@ -24,14 +25,21 @@ import re
 import time
 
 import feedparser
+import requests
 import yaml
+from urllib.parse import urlparse
 
 from . import db
 from .daily import load_env
 from .feedtest import ROOT, emoji_rule, judge_likes, persona_block, pick_shape
 from .llm import LLM
 
-UA = "BrainTrustWire/1.0 (personal hobby project; one fetch per feed per day)"
+# Some sites refuse anything that doesn't look like a browser; this is the usual polite compromise.
+UA = "Mozilla/5.0 (compatible; BrainTrustWire/1.0; personal hobby project, one fetch per feed per day)"
+HOST_GAP = {"www.reddit.com": 6.0}   # seconds between requests to the same host (Reddit rate-limits hard)
+_last_hit: dict[str, float] = {}
+_session = requests.Session()        # uses certifi's CA bundle, not the OS store (Windows Python's can be stale)
+_session.headers["User-Agent"] = UA
 
 STOP = set("""a an the and or but of to in on at for from by with as is are was were be been being it its this that
 these those after before over under into about than then new says say said will would could can may might has have
@@ -57,16 +65,29 @@ def entry_time(e):
     for k in ("published_parsed", "updated_parsed"):
         t = e.get(k)
         if t:
-            return dt.datetime.fromtimestamp(time.mktime(t), dt.timezone.utc)
+            return dt.datetime.fromtimestamp(calendar.timegm(t), dt.timezone.utc)   # feedparser times are UTC
     return dt.datetime.now(dt.timezone.utc)
 
 
 def fetch_feed(key, f, max_age_hours=36):
     """Returns (items, problem). problem is None when the feed looked fine."""
-    d = feedparser.parse(f["url"], agent=UA)
-    status = d.get("status")
-    if status and status >= 400:
-        return [], f"HTTP {status}"
+    host = urlparse(f["url"]).netloc
+    try:
+        for attempt in range(2):
+            wait = HOST_GAP.get(host, 0) - (time.time() - _last_hit.get(host, 0))
+            if wait > 0:
+                time.sleep(wait)
+            r = _session.get(f["url"], timeout=30)
+            _last_hit[host] = time.time()
+            if r.status_code == 429 and attempt == 0:   # rate-limited: wait as asked (capped) and try once more
+                time.sleep(min(float(r.headers.get("Retry-After") or 20), 60))
+                continue
+            break
+    except requests.RequestException as e:
+        return [], f"{type(e).__name__}: {str(e)[:80]}"
+    if r.status_code >= 400:
+        return [], f"HTTP {r.status_code}"
+    d = feedparser.parse(r.content)
     if not d.entries:
         return [], f"no entries ({d.get('bozo_exception') or 'empty feed'})"
     cutoff = dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=max_age_hours)
