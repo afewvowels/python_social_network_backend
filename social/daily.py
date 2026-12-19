@@ -7,6 +7,8 @@ feed fills in gradually and catches up by itself if the Pi was off for a while.
 
   python -m social.daily --world kooknet            # one tick (what the timer runs)
   python -m social.daily --world kooknet --status   # today's numbers, no posting
+  python -m social.daily --world braintrust --burst 30   # 30 extra posts right now (fill an empty feed);
+                                                          # doesn't count against today's schedule
 
 Settings: `daily:` in worlds/<world>/world.yaml. Secrets come from the environment or a .env file in
 the repo root (OPENROUTER_API_KEY, DATABASE_URL); keep that file out of git.
@@ -143,6 +145,8 @@ def main():
     ap.add_argument("--model", default=None, help="default: daily.model in world.yaml")
     ap.add_argument("--status", action="store_true", help="print today's numbers and exit")
     ap.add_argument("--no-herald", action="store_true")
+    ap.add_argument("--burst", type=int, default=0,
+                    help="make this many extra posts now, outside today's schedule (to fill an empty feed)")
     ap.add_argument("--now", default=None, help="pretend it's this local time (YYYY-MM-DDTHH:MM), for testing")
     args = ap.parse_args()
     load_env()
@@ -191,6 +195,15 @@ def main():
 
     # 2. Posts, to catch up with today's schedule.
     todo = min(due - made, cfg.get("max_per_tick", 12))
+    if args.burst:
+        # Extra posts in their own run, so today's schedule still makes its full target later.
+        # About a third of them share waiting wire stories (the schedule then has fewer left to post).
+        todo = args.burst
+        news_due = min(len(waiting), max(1, args.burst // 3)) if waiting else 0
+        run_id = conn.execute("INSERT INTO runs (model, reasoning, note) VALUES (%s, 'none', %s) RETURNING id",
+                              (model, f"burst {now:%Y-%m-%d %H:%M}")).fetchone()[0]
+        conn.commit()
+        print(f"Burst: {todo} extra posts ({news_due} of them wire stories)", flush=True)
     if todo <= 0:
         print("Nothing due this tick.", flush=True)
         return
