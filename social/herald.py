@@ -200,8 +200,15 @@ def copy_desk(llm, model, world, cfg, section, article, sources, byline_p):
     return fixed, changes, r
 
 
-def photo_desk(llm, model, cfg, section, article, n):
+def photo_desk(llm, model, cfg, section, article, n, rng=None):
     style = section.get("photo", "staff")
+    rng = rng or random.Random()
+    # Staff photos get a photographer's credit (world.yaml herald.photographers), chosen up front so
+    # the photo desk can describe the shot the way that person would take it.
+    shooter = None
+    if style == "staff" and cfg.get("photographers"):
+        pool = cfg["photographers"]
+        shooter = rng.choices(pool, weights=[p.get("weight", 1) for p in pool])[0]
     looks = {
         "staff": "taken by the paper's staff photographer: straightforward, available light, ordinary composition",
         "archive": "an old black-and-white photo from the Herald's archive (state the decade), scanned from newsprint",
@@ -211,6 +218,8 @@ def photo_desk(llm, model, cfg, section, article, n):
               "and write their captions. Photos: no readable text, signs or logos; no brands; people only at a "
               "distance, from behind or in profile, never a close-up face. Nothing gruesome. The Stranger, if "
               "ever shown, is only an indistinct blurry figure at the very edge of the frame.")
+    if shooter and shooter.get("note"):
+        looks += f". The photographer is {shooter['credit'].split(' for ')[0].split(' / ')[0]}, {shooter['note']}"
     user = (f"Article ({section['name']}):\nHEADLINE: {article['headline']}\n{article['body'][:3500]}\n\n"
             f"Describe {n} photo(s) for this article, each {looks}. The first is the lead photo. "
             "Each description: one sentence under 45 words, starting with the ONE main subject stated literally "
@@ -221,7 +230,8 @@ def photo_desk(llm, model, cfg, section, article, n):
     photos = extract_json(r.text)
     if isinstance(photos, dict):
         photos = [photos]
-    credit = {"staff": "Herald photo", "archive": "Herald archive", "submitted": "Submitted photo"}[style]
+    credit = (shooter["credit"] if shooter else
+              {"staff": "Herald photo", "archive": "Herald archive", "submitted": "Submitted photo"}[style])
     return [{"prompt": p["description"].strip(), "caption": p.get("caption", "").strip(), "style": style,
              "credit": credit} for p in photos[:n] if p.get("description")], r
 
@@ -306,7 +316,7 @@ def main():
         article, copy_changes, r = copy_desk(llm, args.model, world, cfg, section, article, sources, byline_p)
         cost += r.cost or 0
     n_photos = args.photos or rng.choice([1, 1, 2])
-    photos, r = photo_desk(llm, args.model, cfg, section, article, n_photos)
+    photos, r = photo_desk(llm, args.model, cfg, section, article, n_photos, rng)
     cost += r.cost or 0
     wc = len(article["body"].split())
 
@@ -314,7 +324,7 @@ def main():
     print(f"\n{article['headline']}\n{article.get('dek') or ''}\n{byline} · {wc} words\n")
     print(article["body"])
     for i, p in enumerate(photos):
-        print(f"\n📷 {i + 1} ({p['style']}): {p['prompt']}\n   caption: {p['caption']}")
+        print(f"\n📷 {i + 1} ({p['style']}, {p['credit']}): {p['prompt']}\n   caption: {p['caption']}")
 
     promo_author = byline_p if (byline_p and section["byline"] == "resident") else by_handle.get(cfg.get("promo_handle"))
     promo_text, promo_likes = None, []

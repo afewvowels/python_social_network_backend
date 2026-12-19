@@ -85,18 +85,19 @@
   name: Bernadette Oyelaran
   looks: "Black woman, 47, warm broad smile, shoulder-length braids swept to one side, amber reading glasses resting on her head"
   outfit: "sunflower-yellow collared shirt"
-  props: "gardening gloves, a reflective school bus vest, a basket of mismatched socks"
+  props: "gardening gloves, a reflective school bus vest, a secondhand camera with a long lens riding in the bus cup holder, a basket of mismatched socks"
   portrait: "book club photo cropped to just her, living room lamp light, mid-laugh"
-  heritage: "Nigerian-American (married name Oyelaran), raised in Sharon"
+  heritage: "Nigerian-American (married name Oyelaran), raised in Lower Pemmican"
   emoji: 2
+  photos: 2
   voice: Polite, Midwest-nice, horrified, many "bless their hearts"
   theory: Dryers are tunnels for the Office of Missing Socks
-  grievances: [down to 3 matching pairs, the laundromat changed its coin machine]
+  grievances: [down to 3 matching pairs, the laundromat changed its coin machine, the Herald pays fifteen dollars a photo and crops out the best part]
   kook: low
   occupation: school bus driver
   interests: {major: gardening, minor: [true crime podcasts, talk radio (1313 AM)]}
   home: Maplewood Estates
-  life: [school bus driver, mom of two teens, runs the neighborhood book club, competitive about her garden]
+  life: [school bus driver, shoots photos for the Herald on the side (a stringer paid per photo; most of her shots are from her bus route at dawn), mom of two teens, runs the neighborhood book club, competitive about her garden]
 - handle: SelfCheckoutSees
   name: Ray Kowalczyk
   looks: "white man, 74, broad square face, weathered cheeks, white flat-top haircut, heavy white eyebrows"
@@ -396,11 +397,11 @@
   life: [retired railroad conductor, lives alone next door to the neighbor with the gnome, keeps a ledger of everything Delia Mercer has ever promised on air, calls 1313 AM to complain about other callers, mows his lawn on a strict schedule]
 - handle: DeliaMercer1313
   name: Delia Mercer
-  looks: "woman, 52, sleek auburn bob blown out to radio-host perfection, strong arched brows, a practiced warm smile, small gold hoop earrings"
-  outfit: "camel turtleneck under a charcoal blazer, oversized studio headphones around her neck"
+  looks: "East Asian woman, mid-40s, black hair in an undercut: one side shaved short, the rest swept over into a long angular fringe with lime green ends, winged eyeliner, dark plum lipstick, several silver cuffs and studs up one ear"
+  outfit: "black leather vest over a rolled-sleeve burgundy shirt, studio headphones, a forearm tattoo of a radio tower sending out waves"
   props: "a coffee mug that says ON AIR, a stack of call sheets, a pen she clicks when nervous"
-  portrait: "a glossy professional headshot from about fifteen years ago, soft-focus studio lighting, airbrushed, chin on hand"
-  portrait_prompt: "Dated glamour headshot of a radio host from the early 2010s: a polished woman in her late thirties with a sleek auburn bob and a camel turtleneck, chin resting on her hand, soft-focus studio lighting, airbrushed skin, mottled blue portrait-studio backdrop, slightly too much soft glow."
+  portrait: "a moody photo of her at the studio mic at night, the ON AIR sign glowing red behind her, a little too pleased with herself"
+  portrait_prompt: "Photo of a late-night radio host in her mid-40s at the studio microphone, East Asian woman with black hair in an undercut, one side shaved short and the rest swept over in a long angular fringe with lime green ends, winged eyeliner, dark plum lipstick, silver cuffs up one ear, black leather vest over a rolled-sleeve burgundy shirt, studio headphones on, a forearm tattoo of a radio tower with waves. A glowing red ON AIR light and a night window behind her, warm desk lamp light, a knowing half-smile, slightly vain. Square crop, head and shoulders."
   emoji: 1
   length: wordy
   photos: 1
@@ -415,7 +416,7 @@
   occupation: late-night radio host
   interests: {major: talk radio (1313 AM), minor: [local conspiracy theories, game shows]}
   home: Magnate's Row
-  life: [hosts the overnight call-in show on 1313 AM, dreams of syndication, rents the carriage-house apartment behind a Magnate's Row mansion because the address sounds syndicated, divorced (the ex now hosts the morning show), genuinely good at putting a nervous caller at ease, can't stand silence]
+  life: [hosts Dead Air, the overnight call-in show on 1313 AM (she did not pick the name), dreams of syndication, rents the carriage-house apartment behind a Magnate's Row mansion because the address sounds syndicated, divorced (the ex now hosts the morning show), genuinely good at putting a nervous caller at ease, can't stand silence]
   activity: 1.2
 - handle: 1313AM
   name: "1313 AM"
@@ -441,6 +442,6 @@
   occupation: radio station (official account)
   interests: {major: talk radio (1313 AM), minor: [local conspiracy theories, high school sports]}
   home: the Back Roads
-  life: [Lower Pemmican's AM talk station, the building and the Tower lot on a hill at the edge of town near the woods, overnights hosted by Delia Mercer, Tuck runs the board, posts tonight's topic and polls for the show]
+  life: [Lower Pemmican's AM talk station, the building and the Tower lot on a hill at the edge of town near the woods, overnights are Dead Air with Delia Mercer, Tuck runs the board, posts tonight's topic and polls for the show]
   activity: 1.5
 

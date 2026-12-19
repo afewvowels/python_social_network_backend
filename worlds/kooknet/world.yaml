@@ -122,6 +122,14 @@ herald:
   # Length: most days every section runs 350-500 words. The Sunday edition uses each
   # section's own `words` range below (long reads, up to 1000).
   daily_words: [350, 500]
+  # Who gets the credit on staff photos (drawn by weight per photo). A photographer with a
+  # `note` also shapes how the photo desk describes the shot.
+  photographers:
+    - {credit: "Bernadette Oyelaran for the Herald", handle: sock_thief_hunter, weight: 2,
+       note: "a school bus driver who shoots for the paper on the side; many of her photos are taken early in the morning from along her bus route, sometimes with a bit of the bus's mirror or windshield edge in frame"}
+    - {credit: "Hannah Szabo / Herald staff", handle: herald_hannah, weight: 1,
+       note: "the reporter, shooting on her phone between interviews"}
+    - {credit: "Herald photo", weight: 1}
   # Hard canon the copy desk checks every article against.
   facts:
     - The Harrow Civic Club bell has NEVER been heard by anyone. Someone pulls the rope at 6 p.m., and there is no sound.
