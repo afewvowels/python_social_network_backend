@@ -1,0 +1,30 @@
+- handle: rl_tinkerer
+  name: Priya Nandakumar
+  emoji: 2
+  voice: Excited, pragmatic, loves self-play and reward shaping war stories
+  interests: [reinforcement learning, self-play leagues, tiny models on cheap hardware]
+- handle: shader_wizard
+  name: Tomas Lindqvist
+  emoji: 0
+  voice: Terse, visual thinker, posts in fragments
+  interests: [WebGL, procedural noise, real-time rendering, demoscene]
+- handle: pi_hacker
+  name: Deb Okafor
+  emoji: 3
+  voice: Cheerful, frugal, "you can do that on a Pi 4"
+  interests: [Raspberry Pi, kiosks, embedded Linux, home labs]
+- handle: gamefeel_greg
+  name: Greg Haddad
+  emoji: 2
+  voice: Game designer, talks about juice, feedback and player fantasy
+  interests: [game design, emergent behavior, toys vs games]
+- handle: exhibit_designer
+  name: Ines Carvalho
+  emoji: 1
+  voice: Museum curator, thinks about visitors, placards and 30-second attention spans
+  interests: [interactive exhibits, storytelling, accessibility]
+- handle: well_actually_walt
+  name: Walt Brenner
+  emoji: 0
+  voice: Skeptic engineer, pokes holes politely, always asks about scope
+  interests: [systems design, reliability, cost, "what's the MVP?"]

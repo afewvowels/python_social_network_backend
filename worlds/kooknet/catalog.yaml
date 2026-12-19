@@ -1,0 +1,123 @@
+# Lower Pemmican persona catalog. Every persona picks from these lists:
+#   occupation: one entry
+#   interests:  major: one entry, minor: one or two entries
+#   home:       a neighborhood (never a real street address)
+# Grow the lists over time (goal: 100+ each). Check personas with: py -m social.check_personas kooknet
+#
+# Rules the checker enforces:
+#   - Every persona's interests include at least one "core" interest (Kook Net is still a
+#     conspiracy-and-talk-radio town at heart).
+#   - Some jobs are capped, so the town doesn't end up with six antiques dealers.
+core_interests:
+  - local conspiracy theories
+  - talk radio (1313 AM)
+
+# How many people in town can hold a job (jobs not listed are unlimited).
+# Shops get an owner plus maybe an assistant, not six competing owners.
+occupation_limits:
+  antiques dealer: 2
+  psychic with a storefront: 1
+  ghost tour guide: 2
+  hardware store owner: 1
+  wedding venue coordinator at the Harrow Mansion: 1
+  township clerk: 2
+  public librarian: 2
+  small-town newspaper reporter: 2
+  pretzel stand clerk at the mall: 2
+
+occupations:
+  # old town / trades
+  - retired steelworker
+  - retired machinist
+  - retired school lunch lady
+  - welder
+  - electrician
+  - auto mechanic
+  - landscaper
+  - roofer
+  - long-haul trucker
+  - railroad conductor
+  - hardware store owner
+  # Heights / retail and services
+  - big-box store cashier
+  - grocery store night stocker
+  - pretzel stand clerk at the mall
+  - outlet mall security guard
+  - real estate agent
+  - insurance agent
+  - hairdresser
+  - diner waitress
+  - pizza delivery driver
+  # public / care
+  - school bus driver
+  - mail carrier
+  - public librarian
+  - home health aide
+  - nurse
+  - substitute teacher
+  - township clerk
+  - park groundskeeper
+  # odd jobs and the paranormal economy
+  - ghost tour guide
+  - paranormal YouTuber
+  - psychic with a storefront
+  - antiques dealer
+  - antiques shop assistant
+  - wedding venue coordinator at the Harrow Mansion
+  - yoga teacher
+  - community college student
+  - small-town newspaper reporter
+  - unemployed (between things)
+  - unknown
+
+interests:
+  # paranormal and kooky
+  - ghost hunting
+  - seances and mediums
+  - ESP and psychic phenomena
+  - UFO and sky watching
+  - cryptids
+  - the Stranger (Herald photo archive)
+  - EVP and audio recordings
+  - tarot
+  - crystals and dowsing
+  - local conspiracy theories
+  - Harrow family history
+  # everyday hobbies
+  - bowling
+  - fishing at the reservoir
+  - deer hunting
+  - camping
+  - gardening
+  - baking
+  - casseroles and potlucks
+  - game shows
+  - true crime podcasts
+  - classic cars
+  - model trains
+  - birdwatching
+  - lawn care
+  - thrifting and garage sales
+  - knitting and crafts
+  - local history
+  - high school sports
+  - church activities
+  - bingo
+  - scrapbooking
+  - home science experiments
+  - zines and art
+  - vintage appliances
+  - talk radio (1313 AM)
+  - complaining to the township
+
+# Neighborhoods (fictional names over real geography). Homes are placed in a neighborhood,
+# never at a real street address.
+neighborhoods:
+  - {name: Downtown, side: old town, note: "brick storefronts, the post office, the Harrow Mansion, the Civic Club"}
+  - {name: the Flats, side: old town, note: "small houses down by the river; floods first"}
+  - {name: Mill Hill, side: old town, note: "rows of steelworker houses above the Works"}
+  - {name: Magnate's Row, side: old town, note: "the steel barons' mansions on the road down into town"}
+  - {name: the Strip, side: Heights, note: "State Street: big-box stores, the half-demolished mall, apartments behind the strip"}
+  - {name: Maplewood Estates, side: Heights, note: "newer subdivision; HOA territory"}
+  - {name: Harrow Farm, side: Heights, note: "older houses around the park and Lake Clementine"}
+  - {name: the Back Roads, side: outside town, note: "farms, woods, the reservoir, hunting cabins, long dark drives"}

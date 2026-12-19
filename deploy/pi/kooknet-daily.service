@@ -1,0 +1,13 @@
+[Unit]
+Description=Kook Net daily world loop (one tick: the Herald in the morning, posts through the day)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# Change keith to your username on this Pi if it's different.
+User=keith
+WorkingDirectory=/home/keith/python_social_network_backend
+# Secrets (OPENROUTER_API_KEY, DATABASE_URL) are read from .env in the working directory.
+ExecStart=/home/keith/python_social_network_backend/.venv/bin/python -m social.daily --world kooknet
+TimeoutStartSec=45min

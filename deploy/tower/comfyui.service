@@ -1,0 +1,14 @@
+[Unit]
+Description=ComfyUI on the RTX 4060 (Kook Net photos and portraits)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=keith
+WorkingDirectory=/home/keith/ComfyUI
+ExecStart=/home/keith/ComfyUI/.venv/bin/python main.py --listen 127.0.0.1 --port 8188 --cuda-device 0
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

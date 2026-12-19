@@ -1,0 +1,12 @@
+[Unit]
+Description=Run the Kook Net daily loop every hour from 7 a.m. to 11 p.m.
+
+[Timer]
+OnCalendar=*-*-* 07..23:05:00
+# Post times wander a little instead of landing exactly on :05.
+RandomizedDelaySec=20min
+# If the Pi was off at a scheduled time, run once when it comes back (the loop catches up).
+Persistent=true
+
+[Install]
+WantedBy=timers.target

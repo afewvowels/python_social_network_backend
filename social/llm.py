@@ -1,0 +1,71 @@
+"""Thin OpenAI-compatible client. Points at OpenRouter today, the home LiteLLM router later."""
+import os
+import time
+from dataclasses import dataclass
+
+from openai import OpenAI
+
+
+@dataclass
+class Reply:
+    text: str
+    model: str
+    seconds: float
+    prompt_tokens: int
+    completion_tokens: int
+    cost: float
+
+
+ALWAYS_THINKS: set[str] = set()
+
+
+class LLM:
+    def __init__(self, base_url: str | None = None, api_key: str | None = None):
+        self.client = OpenAI(
+            base_url=base_url or os.environ.get("LLM_BASE_URL", "https://openrouter.ai/api/v1"),
+            api_key=api_key or os.environ.get("OPENROUTER_API_KEY") or os.environ.get("LLM_API_KEY"),
+        )
+
+    def chat(self, model: str, system: str, user: str, temperature: float = 0.9,
+             max_tokens: int = 400, reasoning: str = "none") -> Reply:
+        # Some models always think and can't switch it off (gpt-oss, GPT-6.3); use their lowest setting.
+        # Models that turn out to require it get remembered after the first refusal.
+        always_thinks = "gpt-oss" in model or "gpt-6.3" in model or model in ALWAYS_THINKS
+        if reasoning == "none" and always_thinks:
+            reasoning = "low"
+        try:
+            return self._chat(model, system, user, temperature, max_tokens, reasoning)
+        except Exception as e:
+            if reasoning == "none" and "reason" in str(e).lower():
+                ALWAYS_THINKS.add(model)
+                print(f"  ({model} requires reasoning; using its lowest setting from now on)")
+                return self._chat(model, system, user, temperature, max_tokens, "low")
+            raise
+
+    def _chat(self, model, system, user, temperature, max_tokens, reasoning) -> Reply:
+        extra = {"usage": {"include": True}}
+        if reasoning == "none":
+            extra["reasoning"] = {"enabled": False}
+        else:
+            extra["reasoning"] = {"effort": reasoning, "exclude": True}
+            # Thinking tokens count against max_tokens; leave room so the post itself isn't cut off.
+            max_tokens += {"low": 1024, "medium": 3072, "high": 8192}.get(reasoning, 1024)
+        t0 = time.time()
+        r = self.client.chat.completions.create(
+            model=model,
+            messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+            temperature=temperature,
+            max_tokens=max_tokens,
+            extra_body=extra,
+        )
+        dt = time.time() - t0
+        u = r.usage
+        cost = float(getattr(u, "cost", 0) or (u.model_extra or {}).get("cost", 0) or 0) if u else 0.0
+        return Reply(
+            text=(r.choices[0].message.content or "").strip(),
+            model=model,
+            seconds=dt,
+            prompt_tokens=u.prompt_tokens if u else 0,
+            completion_tokens=u.completion_tokens if u else 0,
+            cost=cost,
+        )

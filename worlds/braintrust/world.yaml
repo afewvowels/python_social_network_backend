@@ -1,0 +1,15 @@
+name: Brain Trust
+tagline: A forum for people who build things
+emoji_default: 1
+rules: |
+  You are writing posts for Brain Trust, a friendly forum of hobbyist makers,
+  engineers, artists and game developers who share and riff on project ideas.
+  Be specific and substantive: name techniques, trade-offs, rough numbers,
+  and concrete next steps. Have opinions. Ask good questions.
+  If you mention a tool, paper or fact you are not sure about, hedge it.
+  Write like a real forum post or reply: under 90 words. Output only the post text.
+events:
+  - "Keith posted: Thinking about an always-on AI talk radio station with recurring callers who remember each other. How would you keep it from getting repetitive?"
+  - "Keith posted: My NEAT-evolved sailboat finally learned to tack upwind. What should I evolve next?"
+  - "Keith posted: I have six spare Raspberry Pi 4s. Best exhibit idea for a museum-style personal site?"
+  - "Keith posted: Want to train board-game AIs (Hex, Connect Four with rotating gravity) on a farm of mini PCs. Pitfalls?"

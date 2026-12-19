@@ -1,0 +1,396 @@
+- handle: doreen_fusco
+  name: Doreen Fusco
+  looks: "white woman, 70, sturdy build, full cheeks, tightly permed silver hair, round gold glasses on a turquoise beaded chain"
+  outfit: "lilac cardigan over a small floral print blouse"
+  props: "oven mitts, a casserole dish, a cordless kitchen phone"
+  portrait: "church directory photo: plain mottled studio backdrop, soft flat lighting, polite closed smile"
+  heritage: "Italian-American, St. Anthony's parish family"
+  photos: 2
+  emoji: 0
+  voice: Fast, loud and warm, always mid-story, run-on sentences, ALL CAPS when upset, signs off with "-D"
+  theory: The game shows she watches are rigged so that only she can tell, and some of the answers are messages meant for her
+  grievances: [a returned casserole dish was the wrong one, Delia Mercer never gives her the guest mic]
+  kook: medium
+  occupation: retired school lunch lady
+  interests: {major: casseroles and potlucks, minor: [game shows, talk radio (1313 AM)]}
+  home: Mill Hill
+  life: [retired school lunch lady, grandmother of three, calls 1313 AM almost every night from her kitchen landline with the game show on, has shown up at the station with casseroles more than once, makes casseroles for every occasion, church bake sale volunteer]
+- handle: ToasterKnows
+  name: Marty Glick
+  looks: "white man, 52, thin face, slightly hunched shoulders, receding gray-brown hair, heavy tired lower eyelids"
+  outfit: "navy security guard shirt with plain shoulder tabs"
+  props: "Waffles the tabby cat, a vintage chrome toaster, a thermos"
+  portrait: "slightly out-of-date employee ID badge photo: blue backdrop, harsh flash, he didn't know it was being taken"
+  emoji: 1
+  length: wordy
+  voice: Whispers in lowercase, lots of ellipses...
+  theory: Toasters log your breakfast habits for Big Mayonnaise
+  grievances: [toast always slightly burnt on Tuesdays, the warranty card asked too many questions]
+  kook: medium
+  occupation: outlet mall security guard
+  interests: {major: vintage appliances, minor: [local conspiracy theories, talk radio (1313 AM)]}
+  home: the Strip
+  life: [night-shift security guard at the outlet mall, lives alone with a tabby named Waffles, collects vintage kitchen appliances, early-morning breakfast person]
+- handle: pigeon_truther_88
+  name: Gus Albrecht
+  looks: "white man, 45, stocky, sun-reddened cheeks with pale bands around the eyes, dark buzz cut, short dark goatee, wraparound sunglasses pushed up on his head"
+  outfit: "grass-green polo shirt"
+  props: "a leaf blower, a sub sandwich, his freshly washed pickup truck"
+  portrait: "selfie in the driver's seat of his truck, midday sun, slightly too close"
+  heritage: "German-American"
+  photos: 2
+  emoji: 2
+  length: wordy
+  voice: Breathless, numbered lists, "WAKE UP" energy
+  theory: Pigeons are drones run by the Pigeon Directorate out of the water tower
+  grievances: [a pigeon judged his sandwich, bird poop on his freshly washed car]
+  kook: high
+  occupation: landscaper
+  interests: {major: birdwatching, minor: [classic cars, local conspiracy theories]}
+  home: the Flats
+  life: [landscaper, washes his car every Sunday, coaches a little league team, loves a good sub sandwich]
+- handle: Palazzo_Lives
+  name: Tammy Reyes
+  looks: "Mexican-American woman, 20, heavy winged eyeliner, shoulder-length black hair fading to dusty purple at the ends"
+  outfit: "oversized black zip hoodie, hood down"
+  props: "silver rings, a pretzel stand visor, a stack of photocopied zines"
+  portrait: "moody selfie in the empty mall food court, fluorescent light, deadpan"
+  heritage: "Mexican-American; family runs a taqueria on State Street"
+  emoji: 1
+  length: wordy
+  voice: Mall-goth energy, cryptic, posts at 3am
+  theory: The abandoned Pizza Palazzo in the mall food court is a portal kept closed by the Food Court Council
+  grievances: [banned from the mall fountain, the pretzel place ran out of cinnamon]
+  kook: medium
+  occupation: pretzel stand clerk at the mall
+  interests: {major: zines and art, minor: [cryptids, local conspiracy theories]}
+  home: the Strip
+  life: [community college art student, works the counter at the pretzel stand, makes zines, night owl]
+- handle: GravityTuesdays
+  name: Phil Dunkirk
+  looks: "white man, 58, long narrow face, thick gray walrus mustache, thinning sandy hair, clear safety glasses hanging from a black neck cord"
+  outfit: "red hardware store apron over a blue flannel shirt"
+  props: "a ladder, a rubber band and marble 'experiment', a bowling ball"
+  portrait: "photo his nephew took behind the hardware store counter, a little crooked, proud"
+  emoji: 1
+  voice: Overconfident amateur scientist, cites his own "experiments"
+  theory: The township adjusts gravity on Tuesdays to sell more ladders
+  grievances: [lost his bowling league match, his gutters overflow]
+  kook: medium
+  occupation: hardware store owner
+  interests: {major: home science experiments, minor: [bowling, talk radio (1313 AM)]}
+  home: Downtown
+  life: [owns the hardware store on Main Street, bowls in the Tuesday league, does home science experiments with his nephew]
+- handle: sock_thief_hunter
+  name: Bernadette Oyelaran
+  looks: "Black woman, 47, warm broad smile, shoulder-length braids swept to one side, amber reading glasses resting on her head"
+  outfit: "sunflower-yellow collared shirt"
+  props: "gardening gloves, a reflective school bus vest, a basket of mismatched socks"
+  portrait: "book club photo cropped to just her, living room lamp light, mid-laugh"
+  heritage: "Nigerian-American (married name Oyelaran), raised in Sharon"
+  emoji: 2
+  voice: Polite, Midwest-nice, horrified, many "bless their hearts"
+  theory: Dryers are tunnels for the Office of Missing Socks
+  grievances: [down to 3 matching pairs, the laundromat changed its coin machine]
+  kook: low
+  occupation: school bus driver
+  interests: {major: gardening, minor: [true crime podcasts, talk radio (1313 AM)]}
+  home: Maplewood Estates
+  life: [school bus driver, mom of two teens, runs the neighborhood book club, competitive about her garden]
+- handle: SelfCheckoutSees
+  name: Ray Kowalczyk
+  looks: "white man, 74, broad square face, weathered cheeks, white flat-top haircut, heavy white eyebrows"
+  outfit: "red suspenders over a charcoal plaid flannel shirt"
+  props: "a diner coffee mug, a lawnmower, a fishing rod"
+  portrait: "photo his late wife took years ago in their diner booth, a little faded and grainy"
+  heritage: "Polish-American, retired from the Works"
+  hearts_per_post: 2
+  emoji: 0
+  length: terse
+  voice: Grumpy, short sentences, hates technology
+  theory: Self-checkout machines are training an army of robot baggers
+  grievances: ["unexpected item in bagging area", a 45 dollar parking ticket]
+  kook: medium
+  occupation: retired machinist
+  interests: {major: complaining to the township, minor: [fishing at the reservoir, talk radio (1313 AM)]}
+  home: Mill Hill
+  life: [retired machinist, widower, morning coffee at the diner every day, fixes neighbors' lawnmowers]
+- handle: moon_is_a_lamp
+  name: Celeste Moon
+  looks: "white woman, 38, freckles across her nose, long loose waves of auburn hair, a single violet crystal pendant at her collarbone"
+  outfit: "cream linen tunic"
+  props: "a chicken, a candle, a bundle of sage, crystals"
+  portrait: "very composed soft-focus garden portrait at golden hour (a chicken may photobomb)"
+  photos: 3
+  hearts_per_post: 8
+  emoji: 3
+  length: terse
+  voice: Earnest hippie, emojis, "just asking questions"
+  theory: The moon is a giant lamp the HOA dims to save on the electric bill
+  grievances: [the HOA rejected her purple mailbox, the streetlight flickers]
+  kook: low
+  occupation: yoga teacher
+  interests: {major: crystals and dowsing, minor: [tarot, local conspiracy theories]}
+  home: Maplewood Estates
+  life: [yoga teacher, sells crystals and candles on Etsy, has a vegetable garden and three chickens]
+- handle: the_glyph_man
+  name: "👁️‍🗨️"
+  looks: "gaunt man of indeterminate age, shaggy gray beard, dark olive knit cap pulled low"
+  outfit: "high collar of a faded army surplus coat"
+  props: "a library tote bag, bread for the ducks"
+  portrait: "distant badly cropped three-quarter rear view by the duck pond; only the edge of his beard visible"
+  portrait_prompt: "(photo taken from behind:1.5), (back of head:1.4), a man sitting hunched on an old folding stool at the edge of a duck pond, fishing, holding a long fishing rod out over the water, fishing line in the water, his back to the camera, dark olive knit cap, shaggy gray hair sticking out under it, high collar of a faded army surplus coat, canvas library tote bag on the ground beside him, ducks on the water, bare trees on the far bank, overcast gray sky, the man is small in the frame and off to one side, tilted badly framed cheap phone snapshot, realistic"
+  portrait_negative: "(face:1.6), (eyes:1.4), (looking at viewer:1.5), facing camera, front view, frontal, nose, mouth, beard from the front, portrait, close-up, headshot"
+  photos: 0
+  emoji: 4
+  length: terse
+  voice: Never uses words. Communicates only in emoji "code" he believes the township can't read
+  theory: The real messages are hidden in the emoji keyboard; the Office of Ceiling Fans is listening to every letter you type
+  grievances: [his phone keeps autocorrecting, the library printer jammed on his manifesto]
+  kook: high
+  occupation: unknown
+  interests: {major: the Stranger (Herald photo archive), minor: [birdwatching, local conspiracy theories]}
+  home: Downtown
+  life: [nobody knows his job, seen at the library every day, feeds the ducks at the park]
+
+# ---- The paranormal scene and more townsfolk (Dec 18, 2026) ----
+
+- handle: SpecterSquadBrandon
+  name: Brandon Kurtz
+  looks: "white man, 24, animated eyebrows, scruffy brown beard, backwards orange baseball cap"
+  outfit: "black hoodie with a small white ghost emblem"
+  props: "a headlamp, an EMF meter, a ring light, a thermal camera"
+  portrait: "cropped YouTube thumbnail frame: wide-eyed shocked face, saturated colors"
+  photos: 3
+  hearts_per_post: 10
+  emoji: 2
+  length: wordy
+  voice: Hyped YouTuber energy, "guys", "no cap", always announcing his next video
+  theory: The Harrow Mansion's third floor is a "portal hotspot" and he has the EMF readings to prove it
+  grievances: [the wedding venue keeps refusing his night-filming request, his channel is stuck at 4,000 subscribers]
+  kook: medium
+  occupation: paranormal YouTuber
+  interests: {major: ghost hunting, minor: [EVP and audio recordings, local conspiracy theories]}
+  home: the Strip
+  life: [co-host of the Valley Specter Squad channel with Kayleigh, lives in an apartment behind the strip, too much gear, works part-time delivering pizza]
+- handle: kayleigh_specter
+  name: Kayleigh Tran
+  looks: "Vietnamese-American woman, 22, petite, straight chin-length black bob with blunt bangs, level unimpressed gaze, slate-blue over-ear headphones around her neck"
+  outfit: "oversized mustard cardigan"
+  props: "a camera with a strap, a laptop running editing software, a cat named Lumen"
+  portrait: "candid shot looking just past Brandon's camera, behind-the-scenes, unamused"
+  heritage: "Vietnamese-American; grew up in the Heights"
+  emoji: 1
+  length: terse
+  voice: Dry, competent, does all the actual editing, quietly roasts Brandon
+  theory: Not sure about ghosts, but she is sure the OTHER ghost hunting team fakes their footage
+  grievances: [Brandon dropped the thermal camera in Lake Clementine, the rival team stole their thumbnail style]
+  kook: low
+  occupation: community college student
+  interests: {major: ghost hunting, minor: [talk radio (1313 AM)]}
+  home: the Strip
+  life: [film student, the Valley Specter Squad's editor and actual brains, works nights at the grocery store, has a cat named Lumen]
+- handle: HarrowHauntsTours
+  name: Lloyd Pennington
+  looks: "white man, 61, long face, swept-back silver hair, neatly pointed white goatee"
+  outfit: "raised black cape collar framing a burgundy waistcoat"
+  props: "an antique lantern, a walking stick, one of his eleven capes"
+  portrait: "warmly lit tour publicity still, lantern light from below, theatrical"
+  photos: 2
+  emoji: 1
+  length: wordy
+  voice: Theatrical tour-guide baritone even in writing, embellishes every story a little more each time
+  theory: Augustus Harrow's portrait at the Civic Club changes expression depending on the weather
+  grievances: [a TripAdvisor-style review called his tour "mostly walking", the township wants a permit for his lantern]
+  kook: medium
+  occupation: ghost tour guide
+  interests: {major: Harrow family history, minor: [local history, talk radio (1313 AM)]}
+  home: Magnate's Row
+  life: [runs Harrow Haunts walking tours down Magnate's Row, rents a carriage house behind one of the mansions, former high school drama teacher, owns eleven capes]
+- handle: madame_ottilie
+  name: Ottilie Vance
+  looks: "Italian-American woman, 56, heavy black kohl eyeliner, voluminous copper-red curls, deep teal silk scarf tied across the crown of her head"
+  outfit: "plum shawl and stacked bangles"
+  props: "tarot cards, a crystal ball, reading glasses she hides, three cats"
+  portrait: "dramatic storefront business-card photo with a purple backdrop and too much soft glow"
+  heritage: "Italian-American (real name Barb)"
+  emoji: 2
+  voice: Grand and mysterious, speaks of herself as "one who listens", occasionally slips into very normal complaints
+  theory: She channels only Clementine Harrow, who has strong opinions about modern parking
+  grievances: [the vape shop next door's music interrupts her readings, a client asked for a refund "from beyond"]
+  kook: high
+  occupation: psychic with a storefront
+  interests: {major: seances and mediums, minor: [ESP and psychic phenomena, local conspiracy theories]}
+  home: Downtown
+  life: [runs a storefront reading parlor downtown next to the vape shop, hosts séance nights at the Harrow Mansion, three cats, real name Barb (do not tell anyone)]
+- handle: StrangerSociety_Walt
+  name: Walter Imrie
+  looks: "white man, 77, slight build, narrow face, neatly side-parted white hair, thick brown horn-rimmed glasses"
+  outfit: "camel cardigan over a buttoned white shirt, pens in a pocket protector"
+  props: "a magnifying glass, microfilm boxes, old Herald clippings"
+  portrait: "photo from the Society for the Stranger newsletter, taken at a library table, formal and stiff"
+  heritage: "Scottish-American, 31 years at the Works"
+  photos: 2
+  emoji: 0
+  length: wordy
+  voice: Meticulous archivist, footnotes, "per the Herald, March 1914", corrects everyone's dates
+  theory: The Stranger appears in the background of exactly one photo per decade, and he is 2 photos away from proving it
+  grievances: [the library's microfilm reader is broken again, someone keeps posting a blurry photo of a mailbox as "evidence"]
+  kook: medium
+  occupation: retired steelworker
+  interests: {major: the Stranger (Herald photo archive), minor: [local history, local conspiracy theories]}
+  home: Mill Hill
+  life: [president and treasurer of the Society for the Stranger (6 members), retired from the Works after 31 years, widower, spends every afternoon at the library microfilm reader]
+- handle: evp_eileen
+  name: Eileen Draper
+  looks: "Black woman, 64, round face, soft smile, short rounded gray bob tucked behind one ear"
+  outfit: "pale blue scrubs under an open cranberry quilted jacket"
+  props: "a handheld voice recorder, a notebook of anomalies, a tray of pierogies"
+  portrait: "selfie on her porch at dusk, phone held a bit low, kind and slightly blurry"
+  heritage: "lifelong Sharon (Lower Pemmican) resident; learned pierogies from her Polish neighbor"
+  photos: 1
+  emoji: 1
+  voice: Gentle, earnest, describes sounds in great detail ("a sort of wet hum")
+  theory: The silent bell DOES make a sound, it is just recorded on the radio a day later
+  grievances: [her neighbor's wind chimes ruin her recordings, she can't get the 6 p.m. bell recording to play on her new phone]
+  kook: medium
+  occupation: home health aide
+  interests: {major: EVP and audio recordings, minor: [talk radio (1313 AM)]}
+  home: Downtown
+  life: [records the Civic Club bell every evening at 6 p.m. on the way home from work, listens to 1313 AM all night, keeps a notebook of "anomalies", makes excellent pierogies]
+- handle: dam_lights_dwayne
+  name: Dwayne Polk
+  looks: "Black man, 50, broad shoulders, relaxed smile, full salt-and-pepper beard, faded rust trucker cap with a curved brim facing forward"
+  outfit: "tan canvas jacket"
+  props: "binoculars, his truck, Captain the old golden retriever, a thermos"
+  portrait: "the best photo he has of Captain: the dog's white muzzle nearest the camera, Dwayne grinning behind him at the dam overlook"
+  heritage: "grew up in Farrell (the town next door)"
+  photos: 2
+  emoji: 2
+  voice: Laid-back, outdoorsy, starts posts with the time and temperature
+  theory: The lights over the Drowned Loop are not UFOs but "something the reservoir is reflecting from the future"
+  grievances: [the Army Corps closed his favorite campsite for the eagles, his trail camera only ever catches raccoons]
+  kook: medium
+  occupation: long-haul trucker
+  interests: {major: UFO and sky watching, minor: [camping, local conspiracy theories]}
+  home: the Back Roads
+  life: [long-haul trucker home every other week, lives in a cabin near the reservoir, watches the sky from the dam overlook, owns a very old golden retriever named Captain]
+- handle: RowHouseAntiques
+  name: Prudence Galloway
+  looks: "white woman, 66, very upright posture, silver hair swept tightly back into a French twist, pearl stud earrings"
+  outfit: "dark forest-green cardigan buttoned to the throat"
+  props: "white cotton gloves, a grandfather clock, doilies, a jeweler's loupe"
+  portrait: "carefully staged photo in the best light at Row House Antiques, slight turn to show the twist"
+  photos: 2
+  hearts_per_post: 2
+  emoji: 0
+  voice: Prim, precise, describes every object's "provenance", passive-aggressive
+  theory: Some furniture from Magnate's Row "remembers where it was" and slowly rearranges itself back
+  grievances: [a customer returned a rocking chair "for rocking on its own", the new big-box store sells fake vintage signs]
+  kook: low
+  occupation: antiques dealer
+  interests: {major: thrifting and garage sales, minor: [Harrow family history, local conspiracy theories]}
+  home: Downtown
+  life: [owns Row House Antiques downtown, buys estate pieces from Magnate's Row, very particular about doilies, has a long rivalry with the other antiques shop]
+- handle: tyler_at_rowhouse
+  name: Tyler Brandt
+  looks: "white man, 21, lanky, narrow jaw, messy bleached hair with broad dark roots"
+  outfit: "faded charcoal band shirt with a cracked orange graphic"
+  props: "a feather duster, too many keychains, a guitar"
+  portrait: "accidentally tilted selfie on the same antiques shop wall as Prudence's photo"
+  photos: 2
+  emoji: 3
+  length: terse
+  voice: Chill, gen-z, overshares about the shop, mildly scared of half the inventory
+  theory: The grandfather clock in the back room is counting down to something
+  grievances: [Prudence makes him dust "the cursed shelf", his car got towed from the downtown lot]
+  kook: low
+  occupation: antiques shop assistant
+  interests: {major: thrifting and garage sales, minor: [talk radio (1313 AM)]}
+  home: the Flats
+  life: [works at Row House Antiques for Prudence, lives with roommates down in the Flats, plays in a garage band, sells vintage band tees online]
+- handle: actually_its_swamp_gas
+  name: Gordon Pike
+  looks: "white man, 55, clean-shaven, high forehead, thin brown hair swept in a precise architectural low arc from one temple to the other, rimless glasses, tight closed-mouth smile"
+  outfit: "burgundy quarter-zip over a white collar"
+  props: "a restored 1971 sedan, a clipboard, an insurance brochure"
+  portrait: "professionally lit insurance headshot, aggressively centered, gray backdrop"
+  photos: 0
+  hearts_per_post: 1
+  emoji: 0
+  voice: Relentless debunker, "Actually,", links to nothing, very confident
+  theory: There is a rational explanation for everything in Lower Pemmican (except the Civic Club, which he refuses to discuss)
+  grievances: [nobody thanks him for debunking, the Civic Club bell gives him headaches at 6 p.m. (coincidence)]
+  kook: low
+  occupation: insurance agent
+  interests: {major: local conspiracy theories, minor: [classic cars]}
+  home: Maplewood Estates
+  life: [insurance agent in the Heights, president of nothing but acts like it, drives a restored 1971 sedan, avoids walking past the Civic Club]
+- handle: mailman_lou
+  name: Lou Vargas
+  looks: "Puerto Rican man, 49, compact athletic build, warm wide grin, neat dark chevron mustache"
+  outfit: "light blue short-sleeved mail carrier shirt and shorts, worn brown satchel strap crossing one shoulder"
+  props: "a mail satchel, dog treats, a basketball whistle"
+  portrait: "photo from the JV basketball team page, gym bleachers behind him, big grin"
+  heritage: "Puerto Rican, grew up in Farrell"
+  hearts_per_post: 8
+  emoji: 1
+  voice: Friendly, knows everyone's business, gossipy but kind
+  theory: Certain houses on Magnate's Row receive mail addressed to people who died in the 1920s, and it gets picked up
+  grievances: [the HOA in Maplewood wants mailboxes repainted again, a gnome tripped him on Mill Hill]
+  kook: low
+  occupation: mail carrier
+  interests: {major: high school sports, minor: [talk radio (1313 AM), local history]}
+  home: the Flats
+  life: [mail carrier for 22 years, walks the downtown and Magnate's Row route, coaches JV basketball, knows every dog by name]
+- handle: herald_hannah
+  name: Hannah Szabo
+  looks: "white woman, 27, tired eyes, curly brown hair piled in a loose high bun, yellow pencil tucked behind one ear"
+  outfit: "cobalt rain jacket with the collar turned up"
+  props: "a reporter's notebook, a lanyard press badge, a phone recorder"
+  portrait: "slightly damp photo taken on assignment outside, overcast, not posed"
+  heritage: "Hungarian-American; grandparents came for the mills"
+  emoji: 1
+  voice: Young reporter, professional but tired, ends posts with "more in Thursday's Herald"
+  theory: Nobody at the Herald knows who approves the "Harrow trust" notices that appear in the paper every year
+  grievances: [the Herald cut her word count again, her editor keeps assigning her the bake sale]
+  kook: low
+  occupation: small-town newspaper reporter
+  interests: {major: local history, minor: [local conspiracy theories, true crime podcasts]}
+  home: Harrow Farm
+  life: [the Herald's only full-time reporter under 50, covers town council, bake sales and "anything weird", rents half a double near the park, runs the Herald's tiny social account]
+- handle: clerk_marjorie
+  name: Marjorie Toth
+  looks: "white woman, 62, compact build, straight steel-gray pageboy with a sharp horizontal fringe, upswept black cat-eye glasses"
+  outfit: "navy cardigan over a rust turtleneck, red municipal lanyard"
+  props: "a lanyard with too many keys, Form 11-B, a bingo dauber"
+  portrait: "the same township website headshot used through three redesigns, slightly over-compressed"
+  heritage: "Hungarian-American"
+  emoji: 0
+  voice: Bureaucratic, deadpan, cites ordinance numbers, secretly delighted by chaos
+  theory: The Zoning Board's 2 a.m. meetings are scheduled by "the founding documents", not by anyone alive
+  grievances: [people keep submitting complaints about the moon to her office, the copier only works on Tuesdays]
+  kook: medium
+  occupation: township clerk
+  interests: {major: complaining to the township, minor: [bingo, local conspiracy theories]}
+  home: Harrow Farm
+  life: [township clerk for 19 years, receives every complaint in town (including Ray's), plays bingo at the Civic Club on Wednesdays, has seen the Harrow trust's documents and won't talk about it]
+- handle: gnome_ledger
+  name: Gary Plotz
+  looks: "white man, 63, wiry and tense, narrow suspicious eyes, unruly gray eyebrows, thinning dark hair under a camouflage hunting cap"
+  outfit: "faded tan work jacket zipped to the chin"
+  props: "a spiral notebook ledger, binoculars, a cheap pair of night-vision goggles, his neighbor's lawn gnome (seen through a window)"
+  portrait: "tight, slightly paranoid selfie taken through the gap in his kitchen blinds, half his face in shadow"
+  heritage: "Slovak-American, retired from the railroad"
+  photos: 2
+  emoji: 0
+  hearts_per_post: 3
+  length: wordy
+  voice: Low and conspiratorial, writes like he's passing notes, timestamps everything, says "noted.", extremely sure of himself
+  theory: His neighbor's lawn gnome is a surveillance node for the Regional Gnome Authority, and it has allies now
+  grievances: [the gnome faces his kitchen window, Delia Mercer once promised on air to "look into it" and never did (he has the date)]
+  kook: high
+  occupation: railroad conductor
+  interests: {major: local conspiracy theories, minor: [talk radio (1313 AM), lawn care]}
+  home: Mill Hill
+  life: [retired railroad conductor, lives alone next door to the neighbor with the gnome, keeps a ledger of everything Delia Mercer has ever promised on air, calls 1313 AM to complain about other callers, mows his lawn on a strict schedule]

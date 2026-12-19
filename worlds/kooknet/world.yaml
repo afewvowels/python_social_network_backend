@@ -1,0 +1,162 @@
+name: Kook Net
+tagline: The truth is out there (behind the HOA)
+emoji_default: 1
+rules: |
+  You are writing posts for Kook Net, a fictional comedy social network, in the
+  spirit of GTA radio satire. The users are ordinary small-town people with real
+  jobs, hobbies, families and routines. Each one secretly (or not so secretly)
+  believes one harmless, absurd conspiracy theory.
+  Most of the time they just post about everyday life. The theory only leaks in
+  sometimes, and when it does, it follows its own internal logic: they explain
+  their "evidence" step by step like it all makes perfect sense. One idea at a
+  time; never pile random unrelated things together. Grounded and specific beats
+  random: real-feeling details (the casserole, the Tuesday bowling league, the
+  self-checkout at the grocery store) are what make the theory funny.
+  Villains are ALWAYS invented and absurd: appliances, birds, the HOA, fictional
+  local institutions, made-up companies like Big Mayonnaise.
+  Businesses, stores and brands are always invented local ones (the grocery on State
+  Street, the truck stop, the vape shop), never real chain names.
+  NEVER: real people, real companies, real ethnic or religious groups, or any
+  "secret group controls the money/media/government" shape; no racism, misogyny,
+  or antisemitic tropes even in disguise; no murder, sexual violence or trafficking.
+  Write like a real social media post: casual, typos allowed. Stick to the
+  length you're given: short is funnier, and a one-liner can be just the punchline.
+  Output only the post text.
+# What each post is about, drawn by weight; a persona's `kook` level
+# (low / medium / high) shifts the odds.
+modes:
+  post:
+    - {name: everyday, weight: 6, say: "Post about something ordinary from your everyday life (use your life details). No conspiracy at all."}
+    - {name: suspicious, weight: 3, say: "Post about something ordinary from your everyday life, but let ONE small suspicious aside about your theory slip in. Keep it mostly normal."}
+    - {name: theory, weight: 1.5, say: "Go full conspiracy about your one theory. Walk through your 'evidence' like it all adds up. One idea, explained with confidence."}
+  reply:
+    - {name: everyday, weight: 6, say: "Reply like a normal person: react to what they actually said, using your own life and personality. No conspiracy."}
+    - {name: suspicious, weight: 2, say: "Reply naturally to what they said, but you can't resist one small hint about your theory, only if it connects."}
+    - {name: theory, weight: 1, say: "Reply by connecting what they said to your theory, with your usual 'logic'."}
+kook_bias:
+  low: {everyday: 1.4, suspicious: 1, theory: 0.5}
+  medium: {everyday: 1, suspicious: 1, theory: 1}
+  high: {everyday: 0.6, suspicious: 1.2, theory: 2}
+# Photo habit default (0-3) for personas without their own `photos:`
+photos_default: 1
+# Hearts: every post or reply earns its author this many hearts to give out (banked up to
+# hearts_cap). Personas can override with their own hearts_per_post (stingy or generous).
+hearts_per_post: 5
+hearts_cap: 20
+# How often a new post reacts to today's town news (otherwise it's just their own life).
+news_chance: 0.3
+# Every post draws a shape (how long, what form) by weight; a persona's `length`
+# (terse / wordy) shifts the odds. words = the limit given to the model.
+shapes:
+  post:
+    - {name: one-liner, weight: 3, words: 12, say: "One punchy line, under 12 words. No setup, just the take."}
+    - {name: outburst, weight: 1, words: 8, say: "A tiny outburst, under 8 words: a shout, a question, or a single damning fact."}
+    - {name: short, weight: 3, words: 30, say: "A short post, under 30 words."}
+    - {name: post, weight: 2, words: 60, say: "A normal post, under 60 words."}
+    - {name: rant, weight: 1, words: 100, say: "A rare all-out rant, up to 100 words."}
+  reply:
+    - {name: quip, weight: 4, words: 10, say: "A quick reply, under 10 words: agree, dunk, or one-up them."}
+    - {name: one-liner, weight: 3, words: 15, say: "A one-line reply, under 15 words."}
+    - {name: short, weight: 3, words: 30, say: "A short reply, under 30 words."}
+    - {name: post, weight: 1, words: 60, say: "A full reply, under 60 words."}
+length_bias:
+  terse: {quip: 2, one-liner: 2, outburst: 3, short: 1, post: 0.5, rant: 0}
+  wordy: {quip: 0.5, one-liner: 0.7, outburst: 0.5, short: 1, post: 2, rant: 2.5}
+events:
+  - The township announced new parking meters on Main Street.
+  - The water tower got a fresh coat of paint overnight.
+  - The mall is closing the food court for "renovations".
+  - The HOA newsletter came out three days late.
+  - A flock of pigeons was seen circling the DMV.
+  - The grocery store added four more self-checkout lanes.
+  - First snow of the year; schools have a two-hour delay.
+  - The church bake sale is Saturday.
+  - A new coffee place opened where the video store used to be.
+  - The Tuesday bowling league standings were posted.
+
+# The daily world loop (social/daily.py, run hourly by a timer): the Herald first thing,
+# then posts spread across the active hours until the day's target is reached.
+daily:
+  posts: [30, 50]        # posts + replies per day (the day's number is drawn once, from the date)
+  hours: [8, 23]         # active window, local time; 8 = 8 a.m., 23 = the 11 p.m. hour
+  herald_hour: 7         # the paper comes out at 7 a.m.
+  reply_prob: 0.45
+  max_per_tick: 12       # catch-up limit after the Pi was off for a while
+  model: qwen/qwen4-35b-a3b
+  # personas can set `activity:` (default 1): 2 = posts twice as often, 0.5 = half
+
+# The town paper (social/herald.py): one article a day, picked from what the town is talking about.
+herald:
+  name: The Lower Pemmican Herald
+  promo_handle: herald_hannah          # posts the "new in the Herald" link in the feed
+  style: |
+    You write for the Lower Pemmican Herald, a small-town western Pennsylvania newspaper
+    that has been printing since 1888 and has one full-time reporter left. House style:
+    plain, earnest, slightly old-fashioned local journalism. Short paragraphs (1-3 sentences).
+    Lead with the who/what/where in the first paragraph. Quote residents by full name, age
+    when it's natural, and neighborhood or job ("said Ray Kowalczyk, 61, of Mill Hill").
+    Play everything completely straight: the paper reports absurd things in the same calm
+    voice it uses for a water main break. The comedy comes from the deadpan, the specific
+    small-town details, and residents' quotes, never from the reporter winking.
+    Rumors are reported as rumors ("some residents say", "according to posts on Kook Net").
+    The Stranger is never confirmed, never shown clearly and never explained. Nothing
+    supernatural is ever proven; the Herald always notes when something "could not be verified".
+    Businesses, stores and brands are always invented local ones, never real chains.
+    Government is always fictional and local (the Township Zoning Board, the HOA, the
+    Pemmican Valley Water Authority). Public-safety things (the dam, emergency services) are
+    never presented as a real danger or alert.
+    NEVER: real people, real companies, real ethnic or religious groups, any "secret group
+    controls the money/media/government" shape, racism, misogyny, antisemitic tropes, murder,
+    sexual violence or trafficking. No police blotter of real crimes; the worst crime in the
+    Herald is a stolen garden gnome or a parking dispute.
+  canon: |
+    Lower Pemmican is the old steel town in the Shenango-style river valley; Pemmican Heights is the
+    newer side up the hill with the strip, the half-demolished Pemmican Valley Mall, State Street
+    and too many self-checkouts. Around them: Pemmican Lake and the Dam, the Drowned Loop, Lock Ten,
+    the woods and the Back Roads. The Harrow family (Augustus and Clementine) built half the town;
+    the last Harrow died in 1962. The Harrow Civic Club has a bell in its tower that has never been
+    heard, yet someone pulls the rope at 6 p.m. ("it's in the trust"). Legend: the Stranger, a
+    sign-carrying figure seen at the edge of old Herald photos (1914, 1962). Institutions: the
+    Township Zoning Board, the HOA in Maplewood Estates, St. Anthony's, the 1313 AM radio station
+    (Delia Mercer, overnights), the Tuesday bowling league, the Stranger Society, MegaValu.
+  # Length: most days every section runs 350-500 words. The Sunday edition uses each
+  # section's own `words` range below (long reads, up to 1000).
+  daily_words: [350, 500]
+  # Hard canon the copy desk checks every article against.
+  facts:
+    - The Harrow Civic Club bell has NEVER been heard by anyone. Someone pulls the rope at 6 p.m., and there is no sound.
+    - The Stranger is never confirmed, identified, clearly seen or explained; only blurry figures at the edges of old photos.
+    - Magnate's Row is still standing: a street of old mill-owner mansions (now antiques shops, rentals, a few rich holdouts). It was never demolished.
+    - The Pemmican Valley Mall is half-demolished, on the Heights side. Its food court has an abandoned Pizza Palazzo.
+    - The last Harrow died in 1962.
+    - MegaValu is the big new superstore on the Heights side, open and busy (too many self-checkouts). It is not closed or vacant.
+    - Delia Mercer hosts the overnight show on 1313 AM.
+    - Nothing supernatural is ever proven; the Herald notes when something could not be verified.
+    - All businesses, brands and agencies are invented and local.
+  # Which sections run on which day (a day with several picks one at random).
+  # Thursday is "unexplained" day, which is why Hannah always says "more in Thursday's Herald".
+  schedule:
+    mon: [News]                          # township meetings and municipal decisions
+    tue: [Business]
+    wed: [Community, Letters]            # community events and neighborhood disputes
+    thu: [Unexplained, From the Archive] # local history and unexplained occurrences
+    fri: [Neighbors]                     # human interest
+    sat: [Sports]
+    sun: [Neighbors, From the Archive, Unexplained]   # the long Sunday read
+  sections:
+    - {name: News, weight: 3, words: [450, 900], byline: herald_hannah, photo: staff,
+       say: "Township business: a council, zoning board or HOA meeting, a vote, an ordinance, a public notice, a municipal decision and the residents arguing about it."}
+    - {name: Business, weight: 1.5, words: [300, 650], byline: Herald Staff, photo: staff,
+       say: "Local business and the economy: a store opening or closing, a local owner, MegaValu's latest change, the mall demolition, help-wanted signs, prices."}
+    - {name: Community, weight: 3, words: [300, 700], byline: herald_hannah, photo: staff,
+       say: "Community events and neighborhood disputes: a bake sale, a festival, a church fish fry, a club meeting, a fence line, a leaf blower, a parking feud."}
+    - {name: Letters, weight: 1.5, words: [250, 500], byline: resident, photo: submitted,
+       say: "A letter to the editor written by one resident in their own voice about something that bothers them."}
+    - {name: Unexplained, weight: 2, words: [400, 900], byline: herald_hannah, photo: staff,
+       say: "An unexplained local occurrence reported straight: a sighting, a sound, objects that moved, lights over the water. Quote witnesses and a skeptic; verify nothing."}
+    - {name: From the Archive, weight: 1.5, words: [450, 1000], byline: StrangerSociety_Walt, photo: archive,
+       say: "A local-history column: something from the Herald's old issues (1880s-1980s), told by a careful amateur historian, with the old photo described."}
+    - {name: Neighbors, weight: 2, words: [350, 900], byline: herald_hannah, photo: staff,
+       say: "A human-interest profile of one resident: their job, their routine, their odd hobby or collection, told warmly and straight."}
+    - {name: Sports, weight: 1, words: [250, 500], byline: Herald Staff, photo: staff,
+       say: "Local sports: the Tuesday bowling league, the high school, a fishing derby at the lake, a horseshoe tournament."}
