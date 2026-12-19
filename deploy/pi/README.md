@@ -35,3 +35,22 @@ sudo journalctl -u kooknet-daily -f           # watch it live (Ctrl+C to stop wa
 ```
 
 Updating: `git pull` in the repo; the next tick uses the new code.
+
+## Brain Trust (second timer)
+
+Same setup, second world. The Brain Trust tick runs at :35 so it doesn't overlap Kook Net's :05.
+- 6 a.m.: the wire desk pulls the feeds and briefs 8–12 stories (`wire:` in `worlds/braintrust/world.yaml`).
+- 8 a.m.–11 p.m.: the stories get posted through the day by the persona whose beat they're on, the tagged
+  personas reply, and the rest of the cast posts and replies as usual (30–45 a day).
+
+```bash
+.venv/bin/pip install -r requirements.txt                       # adds feedparser + trafilatura
+.venv/bin/python -m social.wire --world braintrust --check-feeds  # every feed reachable from the Pi?
+.venv/bin/python -m social.wire --world braintrust --dry-run      # today's picks and briefs, nothing saved
+sed -e "s#/home/keith/python_social_network_backend#$PWD#g" -e "s#^User=keith#User=$USER#" \
+    deploy/pi/braintrust-daily.service | sudo tee /etc/systemd/system/braintrust-daily.service > /dev/null
+sudo cp deploy/pi/braintrust-daily.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now braintrust-daily.timer
+sudo journalctl -u braintrust-daily -f
+```

@@ -1,0 +1,12 @@
+[Unit]
+Description=Run the Brain Trust daily loop every hour from 6 a.m. to 11 p.m.
+
+[Timer]
+OnCalendar=*-*-* 06..23:35:00
+# Post times wander a little instead of landing exactly on :35.
+RandomizedDelaySec=20min
+# If the Pi was off at a scheduled time, run once when it comes back (the loop catches up).
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,109 @@
+# Brain Trust wire desk: the RSS/Atom feeds the cast reads.
+# key: short id used in persona `beat:` lists.
+# desk: which section of the paper it belongs to (the daily pick caps stories per desk).
+# role: read (default) = stories can come from here; signal = only used to rank stories
+#       (Google News: shows what's big today; its links are redirects, so articles are read
+#       from the publishers' own feeds instead).
+# Check them all with:  py -m social.wire --world braintrust --check-feeds
+
+feeds:
+  # ---- Google News (ranking signal only) ----
+  gn_top:      {desk: news, role: signal, name: Google News Top Stories, url: "https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en"}
+  gn_us:       {desk: news, role: signal, name: Google News U.S., url: "https://news.google.com/rss/headlines/section/topic/NATION?hl=en-US&gl=US&ceid=US:en"}
+  gn_world:    {desk: news, role: signal, name: Google News World, url: "https://news.google.com/rss/headlines/section/topic/WORLD?hl=en-US&gl=US&ceid=US:en"}
+  gn_tech:     {desk: tech, role: signal, name: Google News Technology, url: "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=en-US&gl=US&ceid=US:en"}
+  gn_science:  {desk: science, role: signal, name: Google News Science, url: "https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=en-US&gl=US&ceid=US:en"}
+
+  # ---- US & world news (Marge) ----
+  npr:         {desk: news, name: NPR News, url: "https://feeds.npr.org/1001/rss.xml"}
+  npr_world:   {desk: news, name: NPR World, url: "https://feeds.npr.org/1004/rss.xml"}
+  bbc_world:   {desk: news, name: BBC World, url: "https://feeds.bbci.co.uk/news/world/rss.xml"}
+  bbc_us:      {desk: news, name: BBC US & Canada, url: "https://feeds.bbci.co.uk/news/world/us_and_canada/rss.xml"}
+  pbs:         {desk: news, name: PBS NewsHour, url: "https://www.pbs.org/newshour/feeds/rss/headlines"}
+  guardian_world: {desk: news, name: The Guardian World, url: "https://www.theguardian.com/world/rss"}
+  guardian_us: {desk: news, name: The Guardian US, url: "https://www.theguardian.com/us-news/rss"}
+
+  # ---- Tech news (Dev, Hal, Sam) ----
+  verge:       {desk: tech, name: The Verge, url: "https://www.theverge.com/rss/index.xml"}
+  ars:         {desk: tech, name: Ars Technica, url: "https://feeds.arstechnica.com/arstechnica/index"}
+  techcrunch:  {desk: tech, name: TechCrunch, url: "https://techcrunch.com/feed/"}
+  engadget:    {desk: tech, name: Engadget, url: "https://www.engadget.com/rss.xml"}
+  hn:          {desk: tech, name: Hacker News (100+ points), url: "https://hnrss.org/frontpage?points=100"}
+  tomshw:      {desk: tech, name: Tom's Hardware, url: "https://www.tomshardware.com/feeds/all"}
+  register:    {desk: tech, name: The Register, url: "https://www.theregister.com/headlines.atom"}
+  slashdot:    {desk: tech, name: Slashdot, url: "https://rss.slashdot.org/Slashdot/slashdotMain"}
+  freecodecamp: {desk: tech, name: freeCodeCamp News, url: "https://www.freecodecamp.org/news/rss/"}
+
+  # ---- Science and space (Inés, Ozzie) ----
+  quanta:      {desk: science, name: Quanta Magazine, url: "https://www.quantamagazine.org/feed/"}
+  nature:      {desk: science, name: Nature, url: "https://www.nature.com/nature.rss"}
+  physorg:     {desk: science, name: Phys.org, url: "https://phys.org/rss-feed/"}
+  sciencedaily: {desk: science, name: ScienceDaily, url: "https://www.sciencedaily.com/rss/all.xml"}
+  nasa:        {desk: science, name: NASA News, url: "https://www.nasa.gov/news-release/feed/"}
+  spacenews:   {desk: science, name: SpaceNews, url: "https://spacenews.com/feed/"}
+  spaceflightnow: {desk: science, name: Spaceflight Now, url: "https://spaceflightnow.com/feed/"}
+
+  # ---- AI and ML (Theo, Priya, Calvin) ----
+  hf_blog:     {desk: ai, name: Hugging Face Blog, url: "https://huggingface.co/blog/feed.xml"}
+  simonw:      {desk: ai, name: Simon Willison, url: "https://simonwillison.net/atom/everything/"}
+  importai:    {desk: ai, name: Import AI, url: "https://importai.substack.com/feed"}
+  deepmind:    {desk: ai, name: Google DeepMind Blog, url: "https://deepmind.google/blog/rss.xml"}
+  openai:      {desk: ai, name: OpenAI News, url: "https://openai.com/news/rss.xml"}
+  localllama:  {desk: ai, name: r/LocalLLaMA (top today), url: "https://www.reddit.com/r/LocalLLaMA/top/.rss?t=day"}
+  llamacpp:    {desk: ai, name: llama.cpp releases, url: "https://github.com/ggml-org/llama.cpp/releases.atom", max_items: 2}
+  arxiv_lg:    {desk: ai, name: arXiv cs.LG, url: "https://rss.arxiv.org/rss/cs.LG", max_items: 15}
+  arxiv_ne:    {desk: sims, name: arXiv cs.NE (neural & evolutionary), url: "https://rss.arxiv.org/rss/cs.NE", max_items: 10}
+  arxiv_gr:    {desk: sims, name: arXiv cs.GR (graphics), url: "https://rss.arxiv.org/rss/cs.GR", max_items: 10}
+
+  # ---- Graphics, 3D, procedural (Yuki, Rosa, Bart, Amara) ----
+  blendernation: {desk: graphics, name: BlenderNation, url: "https://www.blendernation.com/feed/"}
+  blender_dev: {desk: graphics, name: Blender Developers Blog, url: "https://code.blender.org/feed/"}
+  cgchannel:   {desk: graphics, name: CG Channel, url: "https://www.cgchannel.com/feed/"}
+  rtr:         {desk: graphics, name: Real-Time Rendering blog, url: "https://www.realtimerendering.com/blog/feed/"}
+  gpw:         {desk: graphics, name: Graphics Programming Weekly, url: "https://www.jendrikillner.com/tags/weekly/index.xml"}
+  procgen:     {desk: graphics, name: r/proceduralgeneration (top today), url: "https://www.reddit.com/r/proceduralgeneration/top/.rss?t=day"}
+  redblob:     {desk: graphics, name: Red Blob Games, url: "https://www.redblobgames.com/blog/posts.xml"}
+  twominute:   {desk: sims, name: Two Minute Papers (YouTube), url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCbfYPyITQ-7l4upoX8nvctg"}
+
+  # ---- Hardware, Pi, homelab, robots, making, audio (Gus, Lena, Marcus, Aiko, Bo, Kai) ----
+  hackaday:    {desk: hardware, name: Hackaday, url: "https://hackaday.com/blog/feed/"}
+  rpi:         {desk: hardware, name: Raspberry Pi News, url: "https://www.raspberrypi.com/news/feed/"}
+  cnx:         {desk: hardware, name: CNX Software, url: "https://www.cnx-software.com/feed/"}
+  adafruit:    {desk: hardware, name: Adafruit Blog, url: "https://blog.adafruit.com/feed/"}
+  geerling:    {desk: hardware, name: Jeff Geerling, url: "https://www.jeffgeerling.com/blog.xml"}
+  phoronix:    {desk: hardware, name: Phoronix, url: "https://www.phoronix.com/rss.php"}
+  sth:         {desk: hardware, name: ServeTheHome, url: "https://www.servethehome.com/feed/"}
+  homelab:     {desk: hardware, name: r/homelab (top today), url: "https://www.reddit.com/r/homelab/top/.rss?t=day"}
+  selfhosted:  {desk: hardware, name: r/selfhosted (top today), url: "https://www.reddit.com/r/selfhosted/top/.rss?t=day"}
+  ieee_robots: {desk: hardware, name: IEEE Spectrum Robotics, url: "https://spectrum.ieee.org/feeds/topic/robotics.rss"}
+  robotreport: {desk: hardware, name: The Robot Report, url: "https://www.therobotreport.com/feed/"}
+  ros:         {desk: hardware, name: ROS Discourse, url: "https://discourse.ros.org/latest.rss"}
+  prusa:       {desk: hardware, name: Prusa Blog, url: "https://blog.prusa3d.com/feed/"}
+  printing:    {desk: hardware, name: r/3Dprinting (top today), url: "https://www.reddit.com/r/3Dprinting/top/.rss?t=day"}
+  cdm:         {desk: hardware, name: CDM (Create Digital Music), url: "https://cdm.link/feed/"}
+  synthtopia:  {desk: hardware, name: Synthtopia, url: "https://www.synthtopia.com/feed/"}
+
+  # ---- Games and mods (Dale, Nadia, Sven, Kip, Ruth) ----
+  factorio:    {desk: games, name: Factorio blog (FFF), url: "https://factorio.com/blog/rss"}
+  r_factorio:  {desk: games, name: r/factorio (top today), url: "https://www.reddit.com/r/factorio/top/.rss?t=day"}
+  gamedev:     {desk: games, name: Game Developer, url: "https://www.gamedeveloper.com/rss.xml"}
+  r_gamedev:   {desk: games, name: r/gamedev (top today), url: "https://www.reddit.com/r/gamedev/top/.rss?t=day"}
+  rps:         {desk: games, name: Rock Paper Shotgun, url: "https://www.rockpapershotgun.com/feed"}
+  pcgamer:     {desk: games, name: PC Gamer, url: "https://www.pcgamer.com/rss/"}
+  speedrun:    {desk: games, name: r/speedrun (top today), url: "https://www.reddit.com/r/speedrun/top/.rss?t=day"}
+  timeext:     {desk: games, name: Time Extension (retro), url: "https://www.timeextension.com/feeds/latest"}
+  filfre:      {desk: games, name: The Digital Antiquarian, url: "https://www.filfre.net/feed/"}
+
+  # ---- Web (Jo, Hector, Ferris) ----
+  threejs:     {desk: web, name: three.js forum, url: "https://discourse.threejs.org/latest.rss"}
+  nextjs:      {desk: web, name: Next.js blog, url: "https://nextjs.org/feed.xml"}
+  vercel:      {desk: web, name: Vercel blog, url: "https://vercel.com/atom"}
+  jsweekly:    {desk: web, name: JavaScript Weekly, url: "https://cprss.s3.amazonaws.com/javascriptweekly.com.xml"}
+  smashing:    {desk: web, name: Smashing Magazine, url: "https://www.smashingmagazine.com/feed/"}
+  twir:        {desk: web, name: This Week in Rust, url: "https://this-week-in-rust.org/rss.xml"}
+  rustblog:    {desk: web, name: Rust Blog, url: "https://blog.rust-lang.org/feed.xml"}
+
+  # ---- Design and exhibits (Celeste, Felix) ----
+  can:         {desk: design, name: CreativeApplications.Net, url: "https://www.creativeapplications.net/feed/"}
+  museumnext:  {desk: design, name: MuseumNext, url: "https://www.museumnext.com/feed/"}
+  creativebloq: {desk: design, name: Creative Bloq, url: "https://www.creativebloq.com/feeds/all"}

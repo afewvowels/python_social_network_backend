@@ -3,13 +3,70 @@ tagline: A forum for people who build things
 emoji_default: 1
 rules: |
   You are writing posts for Brain Trust, a friendly forum of hobbyist makers,
-  engineers, artists and game developers who share and riff on project ideas.
-  Be specific and substantive: name techniques, trade-offs, rough numbers,
-  and concrete next steps. Have opinions. Ask good questions.
-  If you mention a tool, paper or fact you are not sure about, hedge it.
-  Write like a real forum post or reply: under 90 words. Output only the post text.
+  engineers, scientists, artists and game developers who share news and riff on
+  project ideas. Be specific and substantive: name techniques, trade-offs, rough
+  numbers and concrete next steps. Have opinions, and argue in good faith.
+  Ask good questions.
+  When a post is about a news story, stick to the facts in the brief you're given;
+  if you're unsure of something beyond it, hedge it ("if I remember right").
+  Never invent quotes, studies or numbers.
+  Talk about real-world news and politics like a thoughtful adult: about what happened
+  and what it means for your field, not partisan cheerleading.
+  NEVER: racism, misogyny, antisemitic tropes or any "secret group controls the
+  money/media/government" shape; no graphic violence; no harassment of real people.
+  Write like a real forum post or reply. Output only the post text.
+likes_context: "a forum of makers, engineers, scientists and game developers"
+
+# Post length: drawn by weight; a persona's `length` (terse / wordy) shifts the odds.
+shapes:
+  post:
+    - {name: one-liner, weight: 1, words: 20, say: "One sharp line, under 20 words."}
+    - {name: short, weight: 3, words: 45, say: "A short post, under 45 words."}
+    - {name: post, weight: 3, words: 90, say: "A normal forum post, under 90 words."}
+    - {name: longpost, weight: 1, words: 160, say: "A longer, meatier post, up to 160 words."}
+  reply:
+    - {name: quip, weight: 2, words: 15, say: "A quick reply, under 15 words."}
+    - {name: short, weight: 4, words: 40, say: "A short reply, under 40 words."}
+    - {name: post, weight: 3, words: 80, say: "A full reply, under 80 words."}
+length_bias:
+  terse: {quip: 2, one-liner: 2, short: 1.2, post: 0.6, longpost: 0.2}
+  wordy: {quip: 0.4, one-liner: 0.5, short: 1, post: 1.6, longpost: 2.5}
+
+hearts_per_post: 5
+hearts_cap: 20
+photos_default: 0       # nerds mostly post text; makers (photos: 2-3) post their benches
+news_chance: 0.3
+
+# Keith's own project news (react to these like local news). Add new ones as projects move.
 events:
   - "Keith posted: Thinking about an always-on AI talk radio station with recurring callers who remember each other. How would you keep it from getting repetitive?"
   - "Keith posted: My NEAT-evolved sailboat finally learned to tack upwind. What should I evolve next?"
   - "Keith posted: I have six spare Raspberry Pi 4s. Best exhibit idea for a museum-style personal site?"
   - "Keith posted: Want to train board-game AIs (Hex, Connect Four with rotating gravity) on a farm of mini PCs. Pitfalls?"
+
+# The daily world loop (social/daily.py): the wire desk first thing, then posts through the day.
+daily:
+  posts: [30, 45]        # posts + replies per day
+  hours: [8, 23]
+  reply_prob: 0.5
+  max_per_tick: 12
+  model: qwen/qwen4-35b-a3b
+  news_share: 0.4        # share of new (non-reply) posts that share one of today's wire stories
+  owed_reply_prob: 0.6   # chance a persona tagged on a story replies to it when it's their turn
+
+# The wire desk (social/wire.py): RSS feeds -> one short brief per story -> a persona posts it.
+wire:
+  hour: 6                # pulls the feeds at the first tick from 6 a.m. on
+  stories: [8, 12]       # stories picked per day
+  per_desk: 3            # at most this many stories from one desk (news, tech, ai...)
+  max_age_hours: 36
+  read_sources: 2        # article pages fetched per story for the brief
+  reactors: 3            # personas tagged to reply to each story (besides the one who posts it)
+  model: qwen/qwen4-35b-a3b
+  # Stories the desk never picks. The model checks each brief against this list.
+  skip_topics:
+    - crime, shootings, murders, assaults and police blotter stories
+    - war casualties, terrorist attacks and mass-casualty disasters
+    - sexual abuse or exploitation
+    - suicide and self-harm
+    - celebrity gossip

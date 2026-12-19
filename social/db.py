@@ -77,11 +77,12 @@ def save_post(conn, run_id, post, persona_ids) -> int:
         cur.execute(
             """INSERT INTO posts (persona_id, parent_id, text, run_id, model, seconds,
                                   prompt_tokens, completion_tokens, cost,
-                                  image_prompt, image_style, image_status)
-               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id""",
+                                  image_prompt, image_style, image_status, news_id)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id""",
             (persona_ids[post["author"]], post.get("parent"), post["text"], run_id, post.get("model"),
              post.get("seconds"), post.get("prompt_tokens"), post.get("completion_tokens"), post.get("cost"),
-             post.get("image_prompt"), post.get("image_style"), "pending" if post.get("image_prompt") else None))
+             post.get("image_prompt"), post.get("image_style"), "pending" if post.get("image_prompt") else None,
+             post.get("news_id")))
         pid = cur.fetchone()[0]
         for h in post.get("likes") or []:
             if h in persona_ids:

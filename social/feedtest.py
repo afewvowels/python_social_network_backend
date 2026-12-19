@@ -79,7 +79,8 @@ def persona_block(p, catalog=None):
         lines.append(f"lives in: {p['home']}" + (f" ({hood['note']})" if hood else ""))
     for k, v in p.items():
         if k in ("handle", "name", "length", "temperature", "emoji", "kook", "occupation", "interests", "home", "looks", "outfit", "props", "portrait",
-                 "heritage", "photos", "hearts_per_post", "portrait_framing", "portrait_negative", "portrait_prompt"):
+                 "heritage", "photos", "hearts_per_post", "portrait_framing", "portrait_negative", "portrait_prompt",
+                 "beat", "activity", "search") or k.startswith("_"):
             continue
         lines.append(f"{k}: {', '.join(v) if isinstance(v, list) else v}")
     return "\n".join(lines)
@@ -163,7 +164,7 @@ def judge_likes(llm, model, world, post, author, personas, by_handle, rng, reaso
         if pick not in chosen:
             chosen.append(pick)
     roster = "\n".join(short_bio(x) for x in chosen)
-    system = ("You decide who hearts a post on a small-town social network. People heart posts they "
+    system = (f"You decide who hearts a post on {world.get('likes_context', 'a small-town social network')}. People heart posts they "
               "relate to, find funny, agree with, or want to support a friend on. Most posts get 0-3 hearts; "
               "a really good or relatable one gets more. People don't heart things they find dumb or annoying.")
     user = (f"Post by @{author['handle']} ({author.get('occupation', '')}):\n{post['text']}\n\n"
@@ -222,15 +223,21 @@ def judge_image(llm, model, world, post, author, rng, reasoning):
 
 
 def make_post(llm, model, world, p, posts, by_handle, personas, rng, reasoning, budget, event=None,
-              reply_prob=0.45, likes=True, images=True, post_id=None):
+              reply_prob=0.45, likes=True, images=True, post_id=None, target=None):
     """One action by persona p: a reply to something in `posts` or a new post of their own.
     Returns the post dict (not yet added to `posts`), or None if the model call failed.
-    `posts` items need id, author, parent, text; `budget` is the heart budget dict (or None)."""
+    `posts` items need id, author, parent, text; `budget` is the heart budget dict (or None).
+    `target`: reply to this post (skips the reply roll). Posts with a `brief` (a wire story) give
+    repliers the story's facts."""
     system = world["rules"] + "\n\n" + persona_block(p, world.get("_catalog"))
-    target = pick_reply_target(p, posts, by_handle, rng) if rng.random() < reply_prob else None
+    if target is None and rng.random() < reply_prob:
+        target = pick_reply_target(p, posts, by_handle, rng)
     if target:
         thread = [x for x in posts if x["id"] == target["parent"]] + [target] if target["parent"] else [target]
-        user = ("Thread:\n" + "\n".join(f"[{x['id']}] @{x['author']}: {x['text']}" for x in thread) + "\n\n"
+        story = next((x for x in thread if x.get("brief")), None)
+        user = (f"This thread is about a news story.\nHeadline: {story['headline']}\nBrief: {story['brief']}\n\n"
+                if story else "")
+        user += ("Thread:\n" + "\n".join(f"[{x['id']}] @{x['author']}: {x['text']}" for x in thread) + "\n\n"
                 f"Write a reply to post [{target['id']}] by @{target['author']}. Stay in character. "
                 f"Never tag yourself (@{p['handle']}).")
         parent = target["id"]

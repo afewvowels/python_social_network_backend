@@ -1,4 +1,5 @@
-"""Daily world loop: the Herald first thing in the morning, then 30-50 posts spread through the day.
+"""Daily world loop: the Herald (Kook Net) or the wire desk (Brain Trust) first thing in the morning,
+then posts spread through the day.
 
 Run it every hour (a systemd timer on the Pi, see deploy/pi/). Each run ("tick") works out how far
 through the day it is and makes enough posts to catch up with that share of today's target, so the
@@ -55,12 +56,65 @@ def todays_run(conn, today, model):
 
 
 def recent_feed(conn, hours=48, limit=200):
+    """Recent posts, oldest first. Posts sharing a wire story carry its headline, brief and tagged
+    repliers; replies inherit the story from their parent so deeper replies still know what it's about."""
     rows = conn.execute(
-        """SELECT * FROM (SELECT p.id, pe.handle, p.parent_id, p.text FROM posts p
-                          JOIN personas pe ON pe.id = p.persona_id
+        """SELECT * FROM (SELECT p.id, pe.handle, p.parent_id, p.text, p.news_id, n.headline, n.brief, n.reactors
+                          FROM posts p JOIN personas pe ON pe.id = p.persona_id
+                          LEFT JOIN news_items n ON n.id = p.news_id
                           WHERE p.created_at > now() - make_interval(hours => %s)
                           ORDER BY p.id DESC LIMIT %s) t ORDER BY id""", (hours, limit)).fetchall()
-    return [{"id": r[0], "author": r[1], "parent": r[2], "text": r[3]} for r in rows]
+    feed, by_id = [], {}
+    for r in rows:
+        x = {"id": r[0], "author": r[1], "parent": r[2], "text": r[3]}
+        if r[4]:
+            x.update(news_id=r[4], headline=r[5], brief=r[6], reactors=r[7] or [])
+        else:
+            inherit_story(x, by_id)
+        feed.append(x)
+        by_id[x["id"]] = x
+    return feed
+
+
+def inherit_story(post, by_id):
+    """A reply to a story post (or to a reply to one) carries the story's headline and brief."""
+    parent = by_id.get(post.get("parent"))
+    if parent and parent.get("brief") and not post.get("brief"):
+        post["headline"], post["brief"] = parent["headline"], parent["brief"]
+        post["story_root"] = parent.get("story_root") or parent["id"]
+
+
+def owed_replies(feed, handle):
+    """Story posts this persona was tagged to reply to and hasn't yet (newest first)."""
+    replied_roots = {x.get("story_root") for x in feed if x["author"] == handle}
+    return [x for x in reversed(feed)
+            if x.get("news_id") and handle in (x.get("reactors") or []) and x["author"] != handle
+            and x["id"] not in replied_roots]
+
+
+def run_wire_desk(conn, world_name, world, today, now):
+    """Run the wire desk once a day (Brain Trust). Returns today's stories still waiting to be posted."""
+    cfg = world.get("wire")
+    if not cfg:
+        return [], 0
+    ran = conn.execute("SELECT count(*) FROM news_items WHERE edition = %s", (today,)).fetchone()[0]
+    conn.commit()
+    if not ran and now.hour >= cfg.get("hour", 6):
+        print("Running the wire desk...", flush=True)
+        try:
+            r = subprocess.run([sys.executable, "-u", "-m", "social.wire", "--world", world_name,
+                                "--date", today.isoformat()], cwd=ROOT, timeout=20 * 60)
+            if r.returncode:
+                print(f"  ! wire desk failed (exit {r.returncode}); will retry next tick", flush=True)
+        except subprocess.TimeoutExpired:
+            print("  ! wire desk took over 20 minutes and was stopped; will retry next tick", flush=True)
+    rows = conn.execute("""SELECT id, headline, brief, question, sources, lead, reactors, status FROM news_items
+                           WHERE edition = %s AND status IN ('ready', 'posted') ORDER BY score DESC, id""",
+                        (today,)).fetchall()
+    conn.commit()
+    items = [{"id": r[0], "headline": r[1], "brief": r[2], "question": r[3], "sources": r[4] or [],
+              "lead": r[5], "reactors": r[6] or [], "status": r[7]} for r in rows]
+    return [x for x in items if x["status"] == "ready"], len(items)
 
 
 def heart_budget(conn, world, personas, since):
@@ -129,6 +183,12 @@ def main():
         except subprocess.TimeoutExpired:
             print("  ! Herald took over 20 minutes and was stopped; will retry next tick", flush=True)
 
+    # 1b. The wire desk (worlds with `wire:`): today's news stories, posted through the day.
+    waiting, n_stories = run_wire_desk(conn, args.world, world, today, now)
+    news_due = max(0, due_by(now, n_stories, start_hour, end_hour) - (n_stories - len(waiting)))
+    if n_stories:
+        print(f"Wire: {n_stories} stories today, {len(waiting)} waiting, {news_due} due now", flush=True)
+
     # 2. Posts, to catch up with today's schedule.
     todo = min(due - made, cfg.get("max_per_tick", 12))
     if todo <= 0:
@@ -143,21 +203,42 @@ def main():
     per_post, cap = world.get("hearts_per_post", 5), world.get("hearts_cap", 20)
     llm = LLM()
     last = feed[-1]["author"] if feed else None
+    by_id = {x["id"]: x for x in feed}
     cost = 0.0
     for _ in range(todo):
-        pool = [p for p in personas if p["handle"] != last]
-        p = rng.choices(pool, weights=[float(x.get("activity", 1)) for x in pool])[0]
-        event = news[0] if news and rng.random() < 0.6 else (rng.choice(news) if news else None)
-        post = make_post(llm, model, world, p, feed, by_handle, personas, rng, "none", budget, event,
-                         cfg.get("reply_prob", 0.45), post_id=-1)
-        if not post:
-            continue
+        if news_due > 0 and waiting:
+            # A wire story that's due: its lead persona shares it.
+            from .wire import make_news_post
+            item = waiting.pop(0)
+            news_due -= 1
+            p = by_handle.get(item["lead"]) or rng.choice(personas)
+            post = make_news_post(llm, model, world, p, item, personas, by_handle, rng, budget)
+            if not post:
+                continue
+        else:
+            pool = [p for p in personas if p["handle"] != last]
+            p = rng.choices(pool, weights=[float(x.get("activity", 1)) for x in pool])[0]
+            owed = owed_replies(feed, p["handle"])
+            target = owed[0] if owed and rng.random() < cfg.get("owed_reply_prob", 0.6) else None
+            event = news[0] if news and rng.random() < 0.6 else (rng.choice(news) if news else None)
+            post = make_post(llm, model, world, p, feed, by_handle, personas, rng, "none", budget, event,
+                             cfg.get("reply_prob", 0.45), post_id=-1, target=target)
+            if not post:
+                continue
         post["id"] = db.save_post(conn, run_id, post, persona_ids)
+        if post.get("news_id"):
+            conn.execute("UPDATE news_items SET status = 'posted', posted_at = now() WHERE id = %s",
+                         (post["news_id"],))
+            conn.commit()
+        else:
+            inherit_story(post, by_id)
+        by_id[post["id"]] = post
         feed.append(post)
         last = p["handle"]
         cost += post.get("cost") or 0
         budget[p["handle"]] = min(cap, budget[p["handle"]] + p.get("hearts_per_post", per_post))
-        print(f"  #{post['id']} @{p['handle']}{' ↪' + str(post['parent']) if post['parent'] else ''} "
+        print(f"  #{post['id']} @{p['handle']}{' ↪' + str(post['parent']) if post['parent'] else ''}"
+              f"{' 📰' if post.get('news_id') else ''} "
               f"♥{len(post.get('likes') or [])}{' 📷' if post.get('image_prompt') else ''}: {post['text'][:70]!r}",
               flush=True)
     print(f"Done: {todo} actions this tick, posts cost ${cost:.4f} (plus hearts/photo judging).", flush=True)

@@ -126,3 +126,28 @@ CREATE INDEX IF NOT EXISTS article_photos_article_idx ON article_photos (article
 
 -- A feed post can link to an article (the Herald's promo post).
 ALTER TABLE posts ADD COLUMN IF NOT EXISTS article_id BIGINT REFERENCES articles(id) ON DELETE SET NULL;
+
+-- Wire desk (social/wire.py, Brain Trust): one row per news story, briefed from RSS feeds.
+-- status: ready (waiting to be posted) / posted / skipped (on the skip list; kept so it isn't picked again).
+CREATE TABLE IF NOT EXISTS news_items (
+    id          BIGSERIAL PRIMARY KEY,
+    edition     DATE NOT NULL,
+    desk        TEXT,                               -- news / tech / science / ai / graphics / hardware / games / web / sims / design
+    headline    TEXT NOT NULL,
+    brief       TEXT NOT NULL DEFAULT '',
+    question    TEXT,
+    topics      JSONB,
+    sources     JSONB NOT NULL DEFAULT '[]',        -- [{name, url, title, feed}]
+    url         TEXT NOT NULL,                      -- the link card's target
+    lead        TEXT,                               -- handle of the persona who posts it
+    reactors    JSONB,                              -- handles tagged to reply
+    score       REAL,
+    model       TEXT,
+    status      TEXT NOT NULL DEFAULT 'ready',
+    posted_at   TIMESTAMPTZ,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS news_items_edition_idx ON news_items (edition DESC);
+
+-- A feed post can share a wire story (shown with a link card).
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS news_id BIGINT REFERENCES news_items(id) ON DELETE SET NULL;
