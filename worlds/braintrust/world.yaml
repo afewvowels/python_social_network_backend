@@ -34,7 +34,8 @@ length_bias:
 
 hearts_per_post: 5
 hearts_cap: 20
-photos_default: 0       # nerds mostly post text; makers (photos: 2-3) post their benches
+photos_default: 0       # nerds mostly post text; makers (photos: 1-3) post their benches
+photo_style: snapshot   # ordinary phone photos (not the small-town look of Kook Net)
 news_chance: 0.3
 
 # Keith's own project news (react to these like local news). Add new ones as projects move.
@@ -62,6 +63,7 @@ wire:
   max_age_hours: 36
   read_sources: 2        # article pages fetched per story for the brief
   reactors: 3            # personas tagged to reply to each story (besides the one who posts it)
+  illustration_chance: 0.6   # story posts that get an imagined editorial illustration (never a fake photo)
   model: qwen/qwen4-35b-a3b
   # Stories the desk never picks. The model checks each brief against this list.
   skip_topics:

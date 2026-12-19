@@ -77,6 +77,23 @@ FLUX_STYLES.update({
     "submitted": ("An ordinary phone snapshot a resident mailed in to the local newspaper: auto exposure, "
                   "slightly tilted, cluttered everyday background. "),
 })
+# Brain Trust (not set in a small town): an ordinary phone photo, and an illustration for news-story posts.
+FLUX_STYLES.update({
+    "snapshot": ("An ordinary, unremarkable snapshot taken on a smartphone: auto exposure, available light, "
+                 "slightly tilted framing, a real cluttered workbench, desk or room in the background, mild noise. "
+                 "Not a professional photo. "),
+    "illustration": ("A clean editorial illustration for a tech and science news forum: flat shapes, a limited "
+                     "color palette, simple geometric forms, soft paper grain, conceptual rather than literal. "
+                     "Clearly an illustration, not a photograph. "),
+})
+STYLES.update({
+    "snapshot": ("candid smartphone snapshot, amateur photo, available light, slightly tilted framing, cluttered "
+                 "workbench or desk background, mild noise, ", ""),
+    "illustration": ("flat editorial illustration, vector art, limited color palette, simple geometric shapes, "
+                     "conceptual, paper grain, ", "photo, photograph, photorealistic, "),
+})
+FLUX_ILLUSTRATION_RULES = (" No readable text, letters, logos or brand names. No real, recognizable people: "
+                           "any people are simple stylized figures.")
 FLUX_NEWS_RULES = (" No readable text, signs, logos or brand names. People only at a distance, from behind or "
                    "in profile; no close-up faces.")
 STYLES.update({
@@ -137,7 +154,8 @@ def flux_workflow(positive, seed, width, height, steps=4, files=FLUX_FILES):
 
 
 def flux_text(prompt, style):
-    rules = FLUX_NEWS_RULES if style in ("staff", "archive") else FLUX_RULES
+    rules = (FLUX_NEWS_RULES if style in ("staff", "archive")
+             else FLUX_ILLUSTRATION_RULES if style == "illustration" else FLUX_RULES)
     return FLUX_STYLES.get(style, FLUX_STYLES["phone"]) + prompt.rstrip(".") + "." + rules
 
 
@@ -145,7 +163,10 @@ def build_post_workflow(engine, prompt, style, seed, width, height, args):
     if engine == "flux2-klein":
         return flux_workflow(flux_text(prompt, style), seed, width, height, steps=args.flux_steps), FLUX_FILES["unet"]
     pre, neg_extra = STYLES.get(style, STYLES["phone"])
-    return workflow(args.checkpoint, pre + prompt, neg_extra + NEGATIVE, seed=seed, width=width, height=height,
+    negative = neg_extra + NEGATIVE
+    if style == "illustration":   # the shared negative bans illustrations; keep only its text/face rules
+        negative = neg_extra + "text, words, letters, writing, caption, watermark, logo, brand, realistic face, portrait"
+    return workflow(args.checkpoint, pre + prompt, negative, seed=seed, width=width, height=height,
                     steps=args.steps, cfg=args.cfg), args.checkpoint
 
 
@@ -335,14 +356,14 @@ def render_posts(items, args, size_fn=None, salt=0):
         for chunk in chunks(items, args.batch):
             jobs = []
             for pid, prompt, style in chunk:
-                w, h = size_fn(pid)
+                w, h = (1216, 832) if style == "illustration" else size_fn(pid)
                 jobs.append({"text": flux_text(prompt, style), "seed": pid * 7919 + salt, "width": w, "height": h,
                              "steps": args.flux_steps})
             for (pid, prompt, style), (res, secs) in zip(chunk, render_flux_batch(args.comfy, jobs)):
                 yield pid, prompt, style, res, secs
         return
     for pid, prompt, style in items:
-        w, h = size_fn(pid)
+        w, h = (1216, 832) if style == "illustration" else size_fn(pid)
         wf, _ = build_post_workflow(args.engine, prompt, style, pid * 7919 + salt, w, h, args)
         t0 = time.time()
         try:

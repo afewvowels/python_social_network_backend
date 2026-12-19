@@ -1,5 +1,5 @@
 [Unit]
-Description=Kook Net photo worker (renders pending post photos via ComfyUI)
+Description=Kook Net + Brain Trust photo worker (renders pending post photos via ComfyUI)
 After=comfyui.service network-online.target
 Wants=comfyui.service network-online.target
 
@@ -8,7 +8,7 @@ User=keith
 WorkingDirectory=/home/keith/ComfyUI
 EnvironmentFile=/home/keith/ComfyUI/worker.env
 Environment=PYTHONUNBUFFERED=1
-ExecStart=/home/keith/ComfyUI/.venv/bin/python image_worker.py --worlds kooknet --engine flux2-klein --comfy http://127.0.0.1:8188
+ExecStart=/home/keith/ComfyUI/.venv/bin/python image_worker.py --worlds kooknet,braintrust --engine flux2-klein --comfy http://127.0.0.1:8188
 Restart=always
 RestartSec=10
 

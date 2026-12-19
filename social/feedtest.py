@@ -196,11 +196,11 @@ def judge_image(llm, model, world, post, author, rng, reasoning):
     if rng.random() >= PHOTO_CHANCE.get(max(0, min(3, habit)), 0):
         return None
     evidence = post.get("mode") == "theory" or "Stranger" in str((author.get("interests") or {}))
-    style = "evidence" if evidence and rng.random() < 0.5 else "phone"
+    style = "evidence" if evidence and rng.random() < 0.5 else world.get("photo_style", "phone")
     system = ("You decide whether a social media post would naturally include a photo the poster took, "
               "and describe that photo for an image generator. Photos are ordinary phone snapshots of "
-              "objects, food, places, pets, weather, scenes: no text or signs to read, no logos or brands, "
-              "and no recognizable faces (people only from behind, far away, or as hands).")
+              "objects, food, places, pets, weather, scenes, projects on a workbench: no text or signs to read, "
+              "no logos or brands, and no recognizable faces (people only from behind, far away, or as hands).")
     look = ("a blurry, grainy, badly framed 'evidence' photo, as if taken in a hurry at night or through a window"
             if style == "evidence" else "a casual, slightly imperfect phone snapshot")
     user = (f"Post by @{author['handle']} ({author.get('occupation', '')}, lives in {author.get('home', 'town')}):\n"

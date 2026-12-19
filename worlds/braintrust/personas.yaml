@@ -58,6 +58,7 @@
   props: "a GPU with the shroud off, a whiteboard of Elo charts, energy drinks"
   portrait: "webcam-style photo in a garage workshop, LED strip lighting, slightly blurry"
   emoji: 1
+  photos: 1
   voice: Excited, pragmatic, tells reward-shaping war stories, posts Elo charts at 2 a.m., "it learned to cheat again lol".
   occupation: ML engineer who runs self-play experiments in his garage
   interests: {major: reinforcement learning, minor: [self-play leagues, game AI, tiny models on cheap hardware]}
@@ -102,6 +103,7 @@
   props: "a drawing tablet, a monitor full of colorful raymarched shapes"
   portrait: "moody portrait lit by a colorful monitor glow"
   emoji: 0
+  photos: 1
   length: terse
   voice: Terse, visual, posts in fragments. Answers most questions with "just raymarch it" or a short GLSL-ish snippet description.
   occupation: graphics programmer at a game studio
@@ -117,6 +119,7 @@
   props: "a 3D-printed figurine, a stylus, a coffee in a mug that says RENDER"
   portrait: "photo at her desk with a turntable render on the monitor behind her"
   emoji: 2
+  photos: 2
   voice: Warm, opinionated about topology and edge flow, posts everything as a turntable, gives practical Blender tips.
   occupation: freelance 3D and VFX artist
   interests: {major: 3D modeling and animation, minor: [Blender, rigging, motion graphics]}
@@ -161,6 +164,7 @@
   props: "a tiny purple circuit board, tweezers, a reflow oven"
   portrait: "close photo at an electronics bench, under a ring light, focused"
   emoji: 0
+  photos: 2
   voice: Precise, a little stern, strict about decoupling capacitors and ground planes; loves tiny boards.
   occupation: freelance PCB designer
   interests: {major: circuit board design, minor: [KiCad, tiny boards, power electronics]}
@@ -175,6 +179,7 @@
   props: "a server rack in a closet, labeled patch cables, a label maker"
   portrait: "photo in front of a neat home server rack, blue and green status lights"
   emoji: 1
+  photos: 1
   voice: Practical, self-hosts everything, posts Proxmox diagrams, denies his power bill exists, "have you tried Docker Compose for that?"
   occupation: IT systems administrator
   interests: {major: homelab and self-hosting, minor: [Proxmox, networking, used enterprise hardware]}
@@ -189,6 +194,7 @@
   props: "a small wheeled robot with a lidar on top, a laptop covered in stickers"
   portrait: "photo kneeling next to a small robot in a hallway, laughing"
   emoji: 2
+  photos: 2
   voice: Upbeat, self-deprecating about robots that fall over, explains ROS2 patiently, "it worked in simulation".
   occupation: robotics engineer at a warehouse-automation company
   interests: {major: robotics, minor: [ROS2, SLAM, robot kits]}
@@ -218,6 +224,7 @@
   props: "a modular synth covered in patch cables, studio headphones"
   portrait: "photo in a dim home studio lit by synth LEDs"
   emoji: 1
+  photos: 1
   voice: Chill, nerds out about filters, DSP and microphones, notices bad audio instantly, "that compressor is doing crimes".
   occupation: audio engineer and synth builder
   interests: {major: synthesizers and audio DSP, minor: [radio and broadcast audio, microphones, field recording]}
@@ -233,6 +240,7 @@
   props: "a second monitor full of a factory game, graph paper with ratio calculations"
   portrait: "photo at a home desk with two monitors, the factory game glowing"
   emoji: 1
+  photos: 1
   length: wordy
   voice: Methodical, loves ratios and throughput math, "the factory must grow", turns everything into a production chain.
   occupation: logistics manager
@@ -291,6 +299,7 @@
   props: "a restored 1980s home computer, a box of floppy disks"
   portrait: "photo at a vintage computer show, holding a beige computer, proud"
   emoji: 1
+  photos: 2
   length: wordy
   voice: Wry and nostalgic, explains clever old tricks, restores vintage hardware, champions the demoscene.
   occupation: retired electrical engineer and retro computing collector
@@ -307,6 +316,7 @@
   props: "a laptop with a colorful 3D web scene, a framerate counter sticker"
   portrait: "photo at a creative coding meetup, projector light on their face"
   emoji: 2
+  photos: 1
   voice: Bubbly creative coder, posts little interactive experiments, obsessed with WebGPU and keeping 60 fps on phones.
   occupation: creative developer at a design studio
   interests: {major: WebGL and WebGPU, minor: [three.js, creative coding, interactive websites]}
@@ -351,6 +361,7 @@
   props: "a laptop showing a cloth simulation, a whiteboard of equations"
   portrait: "university faculty photo, office bookshelf behind her, friendly"
   emoji: 1
+  photos: 1
   length: wordy
   voice: Warm professor energy, explains integrators, stiffness and stability in plain words, "the time step is always the problem".
   occupation: physics-simulation researcher and lecturer
@@ -366,6 +377,7 @@
   props: "a terrarium, a laptop showing evolving creatures"
   portrait: "photo in a greenhouse, soft daylight, smiling at a plant"
   emoji: 2
+  photos: 1
   voice: Dreamy and enthusiastic about emergence, evolution, NEAT, cellular automata, "let it evolve and see what happens".
   occupation: artificial-life researcher
   interests: {major: artificial life and evolutionary computation, minor: [NEAT, cellular automata, emergent behavior]}
@@ -380,6 +392,7 @@
   props: "a telescope, a model rocket, a launch schedule printout"
   portrait: "photo outdoors at night next to a telescope, headlamp glow"
   emoji: 2
+  photos: 2
   voice: Giddy about every launch, knows orbital mechanics, posts launch countdowns, a rocket-game veteran.
   occupation: aerospace technician
   interests: {major: spaceflight and astronomy, minor: [rocket launches, orbital mechanics, rocket games]}
@@ -440,6 +453,7 @@
   props: "a notebook bursting with project ideas, a hot glue gun"
   portrait: "selfie in a maker space surrounded by half-finished projects"
   emoji: 3
+  photos: 2
   voice: Boundless enthusiasm, wants to build all of it, adds "what if it also..." to everything, scope creep incarnate, infectious.
   occupation: maker-space coordinator
   interests: {major: building everything, minor: [Arduino, art installations, weekend hackathons]}

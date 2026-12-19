@@ -376,8 +376,32 @@ def make_news_post(llm, model, world, p, item, personas, by_handle, rng, budget)
             "model": model, "seconds": round(r.seconds, 2), "prompt_tokens": r.prompt_tokens,
             "completion_tokens": r.completion_tokens, "cost": r.cost, "news_id": item["id"],
             "headline": item["headline"], "brief": item["brief"], "reactors": item.get("reactors") or []}
+    art = illustrate(llm, model, world, item, rng)
+    if art:
+        post["image_prompt"], post["image_style"] = art, "illustration"
     post["likes"] = judge_likes(llm, model, world, post, p, personas, by_handle, rng, "none", budget)
     return post
+
+
+def illustrate(llm, model, world, item, rng):
+    """Some story posts get an imagined editorial illustration (rendered later by the GPU tower).
+    It's art for the story, never a fake news photo: no real people, no logos, no text."""
+    if rng.random() >= (world.get("wire") or {}).get("illustration_chance", 0.6):
+        return None
+    system = ("You art-direct small editorial illustrations for a tech and science news forum. "
+              "You describe one simple, conceptual illustration for an image generator.")
+    user = (f"Story: {item['headline']}\n{item['brief']}\n\n"
+            "Describe one illustration for this story in one sentence (under 40 words): a clear visual "
+            "metaphor or the main object, the setting, and a mood. Rules: no real or recognizable people "
+            "(stylized figures only), no logos or brand names, no text, no weapons, injuries or disaster victims. "
+            "If the story can't be illustrated within these rules, reply with exactly: NONE")
+    try:
+        r = llm.chat(model, system, user, temperature=0.8, max_tokens=90)
+    except Exception as e:
+        print(f"  ! illustration for story {item['id']}: {e}")
+        return None
+    desc = r.text.strip().strip('"')
+    return None if not desc or desc.upper().startswith("NONE") else desc
 
 
 def check_feeds(world_name):
