@@ -4,7 +4,7 @@
 # role: read (default) = stories can come from here; signal = only used to rank stories
 #       (Google News: shows what's big today; its links are redirects, so articles are read
 #       from the publishers' own feeds instead).
-# Reddit's feeds block scripts (404/429), so Hacker News keyword feeds (hnrss) and Lobsters tags stand in.
+# Reddit's feeds block scripts (404/429), so Hacker News keyword searches (Algolia API, type: hn_search) and Lobsters tags stand in.
 # Check them all with:  py -m social.wire --world braintrust --check-feeds
 
 feeds:
@@ -30,9 +30,9 @@ feeds:
   techcrunch:  {desk: tech, name: TechCrunch, url: "https://techcrunch.com/feed/"}
   engadget:    {desk: tech, name: Engadget, url: "https://www.engadget.com/rss.xml"}
   hn:          {desk: tech, name: Hacker News (100+ points), url: "https://hnrss.org/frontpage?points=100"}
-  hn_localai:  {desk: ai, name: Hacker News (local LLMs), url: "https://hnrss.org/newest?q=llama&points=50"}
-  hn_homelab:  {desk: hardware, name: Hacker News (homelab), url: "https://hnrss.org/newest?q=homelab&points=30"}
-  hn_factorio: {desk: games, name: Hacker News (Factorio), url: "https://hnrss.org/newest?q=factorio&points=20"}
+  hn_localai:  {desk: ai, type: hn_search, name: Hacker News (local LLMs), query: llama, points: 50}
+  hn_homelab:  {desk: hardware, type: hn_search, name: Hacker News (homelab), query: homelab, points: 30}
+  hn_factorio: {desk: games, type: hn_search, name: Hacker News (Factorio), query: factorio, points: 20}
   tomshw:      {desk: tech, name: Tom's Hardware, url: "https://www.tomshardware.com/feeds/all"}
   register:    {desk: tech, name: The Register, url: "https://www.theregister.com/headlines.atom"}
   slashdot:    {desk: tech, name: Slashdot, url: "https://rss.slashdot.org/Slashdot/slashdotMain"}

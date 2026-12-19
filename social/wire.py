@@ -69,8 +69,33 @@ def entry_time(e):
     return dt.datetime.now(dt.timezone.utc)
 
 
+def fetch_hn_search(key, f, max_age_hours=36):
+    """Hacker News keyword search via the official Algolia API (hnrss's search feeds time out a lot).
+    Feed config: {type: hn_search, query: llama, points: 50}."""
+    cutoff = dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=max_age_hours)
+    try:
+        r = _session.get("https://hn.algolia.com/api/v1/search_by_date", timeout=30, params={
+            "query": f["query"], "tags": "story", "hitsPerPage": f.get("max_items", 30),
+            "numericFilters": f"points>={f.get('points', 20)},created_at_i>={int(cutoff.timestamp())}"})
+    except requests.RequestException as e:
+        return [], f"{type(e).__name__}: {str(e)[:80]}"
+    if r.status_code >= 400:
+        return [], f"HTTP {r.status_code}"
+    items = []
+    for h in r.json().get("hits", []):
+        title = h.get("title") or ""
+        items.append({"feed": key, "desk": f["desk"], "role": f.get("role", "read"), "source": f["name"],
+                      "title": title, "url": h.get("url") or f"https://news.ycombinator.com/item?id={h['objectID']}",
+                      "summary": f"Hacker News, {h.get('points', 0)} points, {h.get('num_comments', 0)} comments",
+                      "published": dt.datetime.fromtimestamp(h["created_at_i"], dt.timezone.utc),
+                      "points": h.get("points", 0), "toks": tokens(title)})
+    return items, None
+
+
 def fetch_feed(key, f, max_age_hours=36):
     """Returns (items, problem). problem is None when the feed looked fine."""
+    if f.get("type") == "hn_search":
+        return fetch_hn_search(key, f, max_age_hours)
     host = urlparse(f["url"]).netloc
     try:
         for attempt in range(2):
@@ -225,6 +250,12 @@ def assign(group, desk, personas, used_leads, rng, n_reactors=3, topics=()):
     while pool and len(reactors) < n_reactors:
         pick = pool.pop(0 if rng.random() < 0.5 else rng.randrange(len(pool)))
         reactors.append(pick["handle"])
+    # Big general stories (the news desk has one reader, Marge): anyone in the cast can chime in,
+    # people whose interests touch the story first.
+    rest = [p for p in personas if p is not lead and p["handle"] not in reactors]
+    rest.sort(key=lambda p: (-match[p["handle"]], rng.random()))
+    while rest and len(reactors) < n_reactors:
+        reactors.append(rest.pop(0 if match[rest[0]["handle"]] else rng.randrange(len(rest)))["handle"])
     # The skeptic likes to show up on hyped tech/AI/science stories.
     if desk in ("tech", "ai", "science") and rng.random() < 0.3:
         for p in personas:
@@ -356,7 +387,7 @@ def check_feeds(world_name):
         items, problem = fetch_feed(key, f, max_age_hours=24 * 14)
         if problem:
             bad += 1
-            print(f"  FAIL {key:15} {problem:40} {f['url']}")
+            print(f"  FAIL {key:15} {problem:40} {f.get('url') or f.get('query')}")
         else:
             newest = max(x["published"] for x in items) if items else None
             age = f"{(dt.datetime.now(dt.timezone.utc) - newest).total_seconds() / 3600:.0f}h old" if newest else "-"
