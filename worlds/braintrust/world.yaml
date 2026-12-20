@@ -47,22 +47,21 @@ events:
 
 # The daily world loop (social/daily.py): the wire desk first thing, then posts through the day.
 daily:
-  posts: [30, 45]        # posts + replies per day
+  posts: [40, 55]        # posts + replies per day
   hours: [8, 23]
   reply_prob: 0.5
   max_per_tick: 12
   model: qwen/qwen4-35b-a3b
-  news_share: 0.4        # share of new (non-reply) posts that share one of today's wire stories
   owed_reply_prob: 0.6   # chance a persona tagged on a story replies to it when it's their turn
 
 # The wire desk (social/wire.py): RSS feeds -> one short brief per story -> a persona posts it.
 wire:
   hour: 6                # pulls the feeds at the first tick from 6 a.m. on
-  stories: [8, 12]       # stories picked per day
-  per_desk: 3            # at most this many stories from one desk (news, tech, ai...)
+  stories: [15, 20]      # stories per day: about half the feed is wire stories and the replies to them
+  per_desk: 4            # at most this many stories from one desk (news, tech, ai...)
   max_age_hours: 36
   read_sources: 2        # article pages fetched per story for the brief
-  reactors: 3            # personas tagged to reply to each story (besides the one who posts it)
+  reactors: 2            # personas tagged to reply to each story (besides the one who posts it)
   illustration_chance: 0.6   # story posts that get an imagined editorial illustration (never a fake photo)
   model: qwen/qwen4-35b-a3b
   # Stories the desk never picks. The model checks each brief against this list.

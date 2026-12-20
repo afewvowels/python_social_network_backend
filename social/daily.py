@@ -167,11 +167,20 @@ def main():
     made = conn.execute("SELECT count(*) FROM posts WHERE run_id = %s", (run_id,)).fetchone()[0]
     has_paper = conn.execute("SELECT count(*) FROM articles WHERE edition = %s", (today,)).fetchone()[0] > 0
     print(f"{now:%Y-%m-%d %H:%M} {args.world}: target {target} posts today, {made} made, {due} due by now; "
-          f"Herald {'out' if has_paper else 'not out yet'}", flush=True)
+          + (f"Herald {'out' if has_paper else 'not out yet'}" if "herald" in world else ""), flush=True)
     # End this read before anything else touches the schema: an open transaction here holds locks
     # that the Herald's schema check (a separate process) would wait on forever.
     conn.commit()
     if args.status:
+        if "wire" in world:
+            rows = conn.execute("""SELECT edition, status, count(*) FROM news_items
+                                   WHERE edition >= %s GROUP BY edition, status ORDER BY edition, status""",
+                                (today - dt.timedelta(days=2),)).fetchall()
+            for ed, st, n in rows:
+                print(f"  wire {ed}: {n} {st}")
+            n_story, n_all = conn.execute("""SELECT count(*) FILTER (WHERE news_id IS NOT NULL), count(*) FROM posts
+                                             WHERE created_at > now() - interval '24 hours'""").fetchone()
+            print(f"  last 24 h: {n_all} posts, {n_story} of them sharing a wire story")
         return
 
     # 1. The morning paper.
