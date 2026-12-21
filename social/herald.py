@@ -93,7 +93,7 @@ def assignment_desk(llm, model, world, cfg, section, posts, events, headlines, p
     if custom:
         user += f"The editor has already assigned this story: {custom}\n\n"
     else:
-        user += ("What residents have been posting on Kook Net lately (good story leads; pick something a small "
+        user += ("What residents have been posting on PemNet lately (good story leads; pick something a small "
                  f"paper would actually cover):\n{leads}\n\nTown happenings: {'; '.join(events)}\n\n")
     user += ("Recently published (do NOT repeat these topics):\n" + ("\n".join(headlines) or "(none yet)") + "\n\n"
              f"Residents the paper can quote (use their handles):\n{cast}\n\n"
@@ -129,7 +129,7 @@ def write_article(llm, model, world, cfg, section, assignment, byline_p, sources
             f"Story: {assignment['story']}\nAngle: {assignment.get('angle', '')}\n\n{who}\n"
             f"People in the story (quote them in a way that fits their sheet; you may add one or two ordinary "
             f"invented residents for color, with plain names):\n{src_blocks}\n\n"
-            f"Kook Net posts the story came from:\n{related}\n\n"
+            f"PemNet posts the story came from:\n{related}\n\n"
             "Quotes are things people SAID out loud to the reporter: keep their personality and way of talking, "
             "but drop their online posting habits (sign-offs like \"-D\", hashtags, emoji, ALL CAPS, @handles). "
             "Keep each quote to one or two sentences; a paper trims long ramblers with \"...\" or paraphrase. "

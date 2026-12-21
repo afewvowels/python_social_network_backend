@@ -1,8 +1,11 @@
-name: Kook Net
-tagline: The truth is out there (behind the HOA)
+# In-world name is PemNet (the township's community site since 1999). Everyone in town calls it
+# Kook Net. Its main board is "Over the Fence". The internal world id stays `kooknet`.
+name: PemNet
+tagline: Your valley, online since 1999
 emoji_default: 1
 rules: |
-  You are writing posts for Kook Net, a fictional comedy social network, in the
+  You are writing posts for PemNet (which everyone in town calls "Kook Net"), the
+  community website of the fictional town of Lower Pemmican; a comedy social network in the
   spirit of GTA radio satire. The users are ordinary small-town people with real
   jobs, hobbies, families and routines. Each one secretly (or not so secretly)
   believes one harmless, absurd conspiracy theory.
@@ -90,7 +93,7 @@ herald:
   name: The Lower Pemmican Herald
   promo_handle: herald_hannah          # posts the "new in the Herald" link in the feed
   style: |
-    You write for the Lower Pemmican Herald, a small-town western Pennsylvania newspaper
+    You write for the Lower Pemmican Herald, a small-town newspaper (never name the state or any real place)
     that has been printing since 1888 and has one full-time reporter left. House style:
     plain, earnest, slightly old-fashioned local journalism. Short paragraphs (1-3 sentences).
     Lead with the who/what/where in the first paragraph. Quote residents by full name, age
@@ -98,7 +101,7 @@ herald:
     Play everything completely straight: the paper reports absurd things in the same calm
     voice it uses for a water main break. The comedy comes from the deadpan, the specific
     small-town details, and residents' quotes, never from the reporter winking.
-    Rumors are reported as rumors ("some residents say", "according to posts on Kook Net").
+    Rumors are reported as rumors ("some residents say", "according to posts on PemNet").
     The Stranger is never confirmed, never shown clearly and never explained. Nothing
     supernatural is ever proven; the Herald always notes when something "could not be verified".
     Businesses, stores and brands are always invented local ones, never real chains.
