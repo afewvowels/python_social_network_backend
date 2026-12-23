@@ -17,6 +17,25 @@ class Reply:
 
 
 ALWAYS_THINKS: set[str] = set()
+_held_until = 0.0
+
+
+def hold_llm(minutes: float = 15) -> None:
+    """If SWITCHBOARD_URL is set (monolith swaps its LLMs and image models), ask it to have the LLM up
+    and keep it for a while. Blocks while it switches; re-asks at most every few minutes."""
+    global _held_until
+    url = os.environ.get("SWITCHBOARD_URL")
+    if not url or time.time() < _held_until:
+        return
+    import urllib.request
+    req = urllib.request.Request(f"{url.rstrip('/')}/want/llm?minutes={minutes}", data=b"", method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=900) as r:
+            r.read()
+        _held_until = time.time() + minutes * 60 / 2
+    except Exception as e:
+        print(f"  (switchboard: couldn't get the LLM: {e}; trying anyway)")
+        _held_until = time.time() + 60
 
 
 class LLM:
@@ -31,6 +50,7 @@ class LLM:
              max_tokens: int = 400, reasoning: str = "none") -> Reply:
         # Some models always think and can't switch it off (gpt-oss, GPT-6.3); use their lowest setting.
         # Models that turn out to require it get remembered after the first refusal.
+        hold_llm()
         always_thinks = "gpt-oss" in model or "gpt-6.3" in model or model in ALWAYS_THINKS
         if reasoning == "none" and always_thinks:
             reasoning = "low"

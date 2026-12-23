@@ -1,0 +1,13 @@
+# One llama-server per model: llama@qwen, llama@inkling, llama@gptoss ...
+# Each reads /etc/llama/<name>.env, which sets LLAMA_ARGS (model, port, context). Started and
+# stopped by the switchboard; don't `enable` these yourself.
+[Unit]
+Description=llama-server (%i)
+After=network-online.target
+
+[Service]
+User=keith
+EnvironmentFile=/etc/llama/%i.env
+ExecStart=/bin/sh -c 'exec /home/keith/llama.cpp/build/bin/llama-server --host 0.0.0.0 $LLAMA_ARGS'
+Restart=on-failure
+RestartSec=10

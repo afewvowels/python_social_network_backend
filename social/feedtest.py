@@ -20,11 +20,28 @@ from .report import write_report
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def world_dir(name):
+    """The world's folder: worlds/<name> here, or in a project folder next to this one
+    (../<project>/worlds/<name>), so a world can live outside this repo."""
+    here = ROOT / "worlds" / name
+    if (here / "world.yaml").exists():
+        return here
+    found = sorted(p.parent for p in ROOT.parent.glob(f"*/worlds/{name}/world.yaml"))
+    if len(found) > 1:
+        raise SystemExit(f"World {name!r} is in more than one place: {', '.join(map(str, found))}")
+    return found[0] if found else here
+
+
 def load_world(name):
-    d = ROOT / "worlds" / name
+    d = world_dir(name)
     world = yaml.safe_load((d / "world.yaml").read_text(encoding="utf-8"))
     personas = yaml.safe_load((d / "personas.yaml").read_text(encoding="utf-8"))
     world["_catalog"] = load_catalog(name)
+    min_age = world.get("min_age")      # optional: every persona needs an `age` of at least this
+    if min_age:
+        bad = [p["handle"] for p in personas if type(p.get("age")) is not int or p["age"] < min_age]
+        if bad:
+            raise SystemExit(f"{name}: these personas need an age of {min_age} or over: {', '.join(bad)}")
     return world, personas
 
 
@@ -60,7 +77,7 @@ def pick_mode(world, persona, kind, rng):
 
 
 def load_catalog(world_name):
-    path = ROOT / "worlds" / world_name / "catalog.yaml"
+    path = world_dir(world_name) / "catalog.yaml"
     return yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
@@ -80,7 +97,7 @@ def persona_block(p, catalog=None):
     for k, v in p.items():
         if k in ("handle", "name", "length", "temperature", "emoji", "kook", "occupation", "interests", "home", "looks", "outfit", "props", "portrait",
                  "heritage", "photos", "hearts_per_post", "portrait_framing", "portrait_negative", "portrait_prompt",
-                 "beat", "activity", "search") or k.startswith("_"):
+                 "beat", "activity", "search", "image_model") or k.startswith("_"):
             continue
         lines.append(f"{k}: {', '.join(v) if isinstance(v, list) else v}")
     return "\n".join(lines)
@@ -189,9 +206,41 @@ def judge_likes(llm, model, world, post, author, personas, by_handle, rng, reaso
 PHOTO_CHANCE = {0: 0.0, 1: 0.12, 2: 0.3, 3: 0.55}
 
 
+def always_photo(llm, model, world, post, author, rng, reasoning):
+    """For worlds with `photos_every_post: true`: describe a photo for this post, every time.
+    The pictures are of things and places, never people. If the model call fails or it describes
+    a person anyway, fall back to one of the persona's own props so the post still gets a picture."""
+    style = world.get("photo_style", "phone")
+    props = [x.strip() for x in str(author.get("props", "")).split(",") if x.strip()] or ["a cup of coffee"]
+    system = ("You pick the photo that goes with a social media post and describe it for an image generator. "
+              "The photo is always a tasteful still life or an empty place: an object, outfit on a hanger, drink, "
+              "food, tool, vehicle, room or view. Never any people or body parts, nothing sexual, no underwear, no "
+              "readable text, logos or brands.")
+    user = (f"Post by @{author['handle']} ({author.get('occupation', '')}, lives in {author.get('home', 'town')}):\n"
+            f"{post['text']}\n\nThings they own: {', '.join(props)}\nTheir colors: {author.get('palette', 'any')}\n\n"
+            "Describe one photo that fits the post in one sentence, under 40 words. Start with the ONE main subject "
+            "and its count, then where it is, then the light and the colors. Reply with only the description.")
+    try:
+        r = llm.chat(model, system, user, temperature=0.8, max_tokens=90, reasoning=reasoning)
+        desc = " ".join(r.text.split()).strip('"')
+        if desc and not desc.upper().startswith("NONE") and not PEOPLE.search(desc):
+            return {"prompt": desc, "style": style}
+    except Exception as e:
+        print(f"  ! image for #{post['id']}: {e}")
+    return {"prompt": f"{rng.choice(props)} on a table by a window, warm evening light, "
+                      f"{author.get('palette', 'soft colors')}", "style": style}
+
+
+PEOPLE = re.compile(r"\b(wom[ae]n|m[ae]n|girls?|boys?|child(ren)?|kids?|teens?|person|people|couple|model|she|he|her|his|hands?|fingers?|legs?|"
+                    r"lips|face|body|bod(y|ies)|skin|chest|breasts?|cleavage|butt|thighs?|nude|naked|lingerie|"
+                    r"underwear|panties|bra|topless|sexy|erotic)\b", re.I)
+
+
 def judge_image(llm, model, world, post, author, rng, reasoning):
     """Decide whether this post naturally comes with a photo, and if so describe it for the image
     generator. The persona's `photos` habit (0-3) sets how often we ask; the model can still say no."""
+    if world.get("photos_every_post"):
+        return always_photo(llm, model, world, post, author, rng, reasoning)
     habit = int(author.get("photos", world.get("photos_default", 1)))
     if rng.random() >= PHOTO_CHANCE.get(max(0, min(3, habit)), 0):
         return None

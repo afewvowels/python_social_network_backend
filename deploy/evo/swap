@@ -1,0 +1,11 @@
+#!/bin/sh
+# swap llm | images | status | auto      (talks to the switchboard on this box)
+# swap llm 4     -> switch to the LLMs and keep them for 4 hours before auto rules resume
+SB=${SWITCHBOARD_URL:-http://127.0.0.1:8099}
+case "$1" in
+  llm|images) curl -s -X POST "$SB/mode/$1${2:+?hold_hours=$2}" ;;
+  auto)       curl -s -X POST "$SB/auto" ;;
+  status|"")  curl -s "$SB/" ;;
+  *) echo "usage: swap llm|images [hours] | auto | status"; exit 1 ;;
+esac
+echo

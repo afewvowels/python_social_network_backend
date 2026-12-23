@@ -1,0 +1,26 @@
+{
+  "port": 8099,
+  "default_mode": "llm",
+  "settle_seconds": 5,
+  "worlds": ["kooknet", "braintrust"],
+  "groups": {
+    "llm": {
+      "units": ["llama@qwen.service", "llama@inkling.service"],
+      "health": ["http://127.0.0.1:8080/health", "http://127.0.0.1:8090/health"],
+      "ready_timeout": 600
+    },
+    "images": {
+      "units": ["comfyui.service", "monolith-images.service"],
+      "health": ["http://127.0.0.1:8188/system_stats"],
+      "ready_timeout": 300
+    }
+  },
+  "auto": {
+    "enabled": false,
+    "check_seconds": 30,
+    "min_pending_to_switch": 10,
+    "min_dwell_minutes": 10,
+    "max_images_minutes": 45,
+    "manual_hold_hours": 2
+  }
+}

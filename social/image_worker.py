@@ -31,11 +31,11 @@ import urllib.request
 import uuid
 
 import psycopg
-from PIL import Image   # comes with ComfyUI
 
 
 def to_jpeg(png_bytes, quality):
     """PNG from ComfyUI -> JPEG, about 5x smaller. Phone photos are JPEGs anyway."""
+    from PIL import Image   # comes with ComfyUI
     img = Image.open(io.BytesIO(png_bytes)).convert("RGB")
     out = io.BytesIO()
     img.save(out, format="JPEG", quality=quality, optimize=True, progressive=True)
@@ -92,6 +92,11 @@ STYLES.update({
     "illustration": ("flat editorial illustration, vector art, limited color palette, simple geometric shapes, "
                      "conceptual, paper grain, ", "photo, photograph, photorealistic, "),
 })
+# Polished still lifes and empty rooms, no people.
+FLUX_STYLES["glam"] = ("A polished lifestyle photo of an object or an empty room: flattering warm light, rich color, "
+                       "soft background, stylish and a little dramatic. There are no people in the picture. ")
+STYLES["glam"] = ("polished lifestyle still life photo, warm flattering light, rich color, no people, ",
+                  "person, people, body, skin, nude, nsfw, lingerie, ")
 FLUX_ILLUSTRATION_RULES = (" No readable text, letters, logos or brand names. No real, recognizable people: "
                            "any people are simple stylized figures.")
 FLUX_NEWS_RULES = (" No readable text, signs, logos or brand names. People only at a distance, from behind or "
@@ -377,37 +382,55 @@ def model_name(args):
     return FLUX_FILES["unet"] if args.engine == "flux2-klein" else args.checkpoint
 
 
+def by_model(rows, models, args):
+    """Split claimed photos by their persona's `image_model` (a checkpoint file name, or flux2-klein);
+    personas without one use the worker's own settings. Yields (args, rows) so each model loads once."""
+    groups = {}
+    for post_id, prompt, style, persona_id in rows:
+        groups.setdefault(models.get(persona_id), []).append((post_id, prompt, style))
+    for model, items in groups.items():
+        a = argparse.Namespace(**vars(args))
+        if model == "flux2-klein":
+            a.engine = model
+        elif model:
+            a.engine, a.checkpoint = "sdxl", model
+        yield a, items
+
+
 def run_world(world, args):
     """Queue mode: claim pending photos (a batch at a time for FLUX), render, mark the posts done."""
     done = 0
-    per_claim = args.batch if args.engine == "flux2-klein" else 1
     with psycopg.connect(db_url(world)) as conn:
         conn.execute(MIGRATE)
         conn.commit()
         while True:
+            models = dict(conn.execute("SELECT id, sheet->>'image_model' FROM personas "
+                                       "WHERE COALESCE(sheet->>'image_model', '') <> ''").fetchall())
+            per_claim = args.batch if args.engine == "flux2-klein" or models else 1
             with conn.cursor() as cur:
                 # SKIP LOCKED lets several GPU workers share the queue.
                 cur.execute("""UPDATE posts SET image_status = 'rendering'
                                WHERE id IN (SELECT id FROM posts WHERE image_status = 'pending'
                                             ORDER BY id DESC LIMIT %s FOR UPDATE SKIP LOCKED)
-                               RETURNING id, image_prompt, COALESCE(image_style, 'phone')""", (per_claim,))
+                               RETURNING id, image_prompt, COALESCE(image_style, 'phone'), persona_id""", (per_claim,))
                 rows = sorted(cur.fetchall(), reverse=True)
                 conn.commit()
             if not rows:
                 return done
-            for post_id, prompt, style, res, secs in render_posts(rows, args):
+            jobs = ((a, r) for a, items in by_model(rows, models, args) for r in render_posts(items, a))
+            for a, (post_id, prompt, style, res, secs) in jobs:
                 if isinstance(res, Exception):
                     conn.execute("UPDATE posts SET image_status = 'failed' WHERE id = %s", (post_id,))
                     conn.commit()
-                    print(f"[{world}] #{post_id} FAILED: {res}", flush=True)
+                    print(f"[{world}] #{post_id} {model_name(a)} FAILED: {res}", flush=True)
                     continue
                 jpg = to_jpeg(res, args.quality)
-                save_image(conn, post_id, args.engine, jpg, model_name(args), secs)
+                save_image(conn, post_id, a.engine, jpg, model_name(a), secs)
                 conn.execute("UPDATE posts SET image_status = 'done', image_path = %s WHERE id = %s",
                              (f"/api/image/{world}/{post_id}", post_id))
                 conn.commit()
                 done += 1
-                print(f"[{world}] #{post_id} {args.engine} {style} {secs:.1f}s {len(jpg) // 1024} KB  {prompt[:60]}", flush=True)
+                print(f"[{world}] #{post_id} {model_name(a)} {style} {secs:.1f}s {len(jpg) // 1024} KB  {prompt[:60]}", flush=True)
 
 
 def run_articles(world, args):

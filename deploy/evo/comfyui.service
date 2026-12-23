@@ -1,0 +1,12 @@
+# ComfyUI on monolith's Radeon 8060S (ROCm, gfx1151). Started and stopped by the switchboard
+# (the "images" group); don't `enable` it.
+[Unit]
+Description=ComfyUI on monolith (images group)
+After=network-online.target
+
+[Service]
+User=keith
+WorkingDirectory=/home/keith/ComfyUI
+ExecStart=/home/keith/ComfyUI/.venv/bin/python main.py --listen 127.0.0.1 --port 8188
+Restart=on-failure
+RestartSec=10

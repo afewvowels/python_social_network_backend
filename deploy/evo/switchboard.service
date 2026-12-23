@@ -1,0 +1,14 @@
+[Unit]
+Description=monolith switchboard (swaps LLMs and image models on demand)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=-/etc/switchboard.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/keith/projects/python_social_network_backend/.venv/bin/python /home/keith/projects/python_social_network_backend/deploy/evo/switchboard.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
