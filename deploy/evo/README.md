@@ -1,31 +1,40 @@
 # monolith (EVO-X3): the switchboard
 
-monolith's 128 GB can hold the LLMs **or** the big image models, not both. `switchboard.py` runs one
-group of systemd units at a time and swaps them:
+monolith runs **one thing at a time**: one language model, or the image models. `switchboard.py`
+decides which and swaps them.
 
-- **On demand:** anything using `social/llm.py` with `SWITCHBOARD_URL` set asks for the LLM first
-  (`POST /want/llm`). If the box is on images, the call waits while it swaps back (a minute or two),
-  then holds the LLM for 15 minutes, renewed as long as calls keep coming.
-- **Automatic:** every 30 s, when nobody holds the LLM and 10+ photos are waiting, it swaps to images;
-  when the queue is empty (or after 45 min) it swaps back. Off in `switchboard.json` until ComfyUI is
-  set up on monolith (`"auto": {"enabled": true}`).
-- **Manual:** `swap llm`, `swap images` (pauses the automatic rules for 2 h; `swap llm 4` for 4 h),
-  `swap auto`, `swap status`.
-- If a swap fails (a unit won't start or never answers), it puts the previous group back.
+| Job | Units | Address |
+|---|---|---|
+| `llm/qwen4` | `llama@qwen4` (Qwen4 35B-A3B) | port 8080 |
+| `llm/styletune` | `llama@styletune` (Gryphe Qwen4 StyleTune, Q5_K_M) | port 8080 |
+| `llm/inkling` | `llama@inkling` (Inkling 2 Mini, Q8_0) | port 8080 |
+| `llm/gptoss` | `llama@gptoss` (gpt-oss-120b) | port 8080 |
+| `images` | `comfyui` + `monolith-images` (FLUX.2 klein, full precision) | ComfyUI 8188 (local only) |
+
+Every model uses port 8080, so clients never change their address, only the model name.
+
+- **Manual:** `swap llm inkling`, `swap llm` (last-used model), `swap images`, `swap auto`,
+  `swap status`. A manual swap pauses the automatic rules for 2 h (`HOLD=4 swap llm gptoss`).
+- **On demand:** `social/llm.py` with `SWITCHBOARD_URL` set asks for the model it's about to use
+  (`POST /want/llm?model=...`). Names are matched against `llm.models` and `llm.aliases` in
+  `switchboard.json`, so `qwen/qwen4-35b-a3b` (the OpenRouter name in world.yaml) loads `qwen4`.
+  The call waits while the box swaps, then holds that model for 15 minutes, renewed as calls keep coming.
+- **Automatic:** when nobody holds the LLM and 10+ photos are waiting, swap to images; when the
+  queue is empty (or after 45 min), swap back to the last model. Off until you set
+  `"auto": {"enabled": true}` in `switchboard.json`.
+- If a swap fails (a unit won't start or never answers), it puts back whatever was running.
 
 ## Install (on monolith)
 
-    cd ~/projects && git clone <backend repo> python_social_network_backend    # or git pull
-    cd python_social_network_backend
+    cd ~/projects/python_social_network_backend && git pull
     python3 -m venv .venv && .venv/bin/pip install "psycopg[binary]"
 
-    # llama-server, one unit per model
-    sudo cp deploy/evo/llama@.service deploy/evo/switchboard.service /etc/systemd/system/
+    sudo cp deploy/evo/llama@.service deploy/evo/comfyui.service deploy/evo/monolith-images.service \
+            deploy/evo/switchboard.service /etc/systemd/system/
     sudo mkdir -p /etc/llama && sudo cp deploy/evo/llama/*.env /etc/llama/
-    sudo nano /etc/llama/qwen.env        # put in the Qwen you run by hand today (port 8080)
+    sudo nano /etc/llama/qwen4.env      # your exact Qwen4 35B-A3B repo:quant
 
-    # the switchboard reads the queue, so it needs the database (Keith types the password)
-    echo 'DATABASE_URL=postgresql://social:<password>@192.168.86.153:5432' | sudo tee /etc/switchboard.env
+    sudo nano /etc/switchboard.env      # DATABASE_URL=postgresql://social:<password>@192.168.86.153:5432
     sudo chmod 600 /etc/switchboard.env
 
     sudo cp deploy/evo/swap /usr/local/bin/swap
@@ -33,18 +42,12 @@ group of systemd units at a time and swaps them:
     sudo systemctl enable --now switchboard
     swap status
 
-Stop the llama-servers you started by hand first, so the ports are free. Which models are in each
-group, their health URLs and the timing rules are in `switchboard.json` (restart the switchboard
-after editing it). The `llama@*` units are started and stopped only by the switchboard; don't
-`enable` them.
+Stop any llama-server or ComfyUI you started by hand first, so the ports are free. The `llama@*`,
+`comfyui` and `monolith-images` units are started and stopped only by the switchboard; don't
+`enable` them. To add a model: a new `/etc/llama/<name>.env`, a line in `llm.models` (and any
+aliases), then `sudo systemctl restart switchboard`.
 
 ## Clients
 
-Set `SWITCHBOARD_URL=http://<monolith-ip>:8099` next to `LLM_BASE_URL` (in `.env`, or the
-`kooknet-daily` / `braintrust-daily` services on pi-scripts) once the daily loop runs on monolith.
-
-## Images group (not set up yet)
-
-`comfyui.service` and `monolith-images.service` (the same `image_worker.py` as the tower, pointed at
-monolith's ComfyUI) still need to be created; ComfyUI on Strix Halo needs a ROCm build of PyTorch.
-Both workers share the same queue, so the tower keeps rendering whatever monolith doesn't.
+`LLM_BASE_URL=http://<monolith-ip>:8080/v1` and `SWITCHBOARD_URL=http://<monolith-ip>:8099`
+(in `.env`, or the daily services on pi-scripts) once the daily loop runs on monolith.

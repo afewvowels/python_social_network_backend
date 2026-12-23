@@ -1,11 +1,15 @@
 #!/bin/sh
-# swap llm | images | status | auto      (talks to the switchboard on this box)
-# swap llm 4     -> switch to the LLMs and keep them for 4 hours before auto rules resume
+# swap llm [model] | images | auto | status       (talks to the switchboard on this box)
+#   swap llm            the last-used model        swap llm inkling   switch to Inkling 2 Mini
+#   swap images         ComfyUI + photo worker     swap auto          resume the automatic rules
+# Manual swaps pause the automatic rules for 2 hours (HOLD=4 swap llm gptoss for 4).
 SB=${SWITCHBOARD_URL:-http://127.0.0.1:8099}
+Q="hold_hours=${HOLD:-2}"
 case "$1" in
-  llm|images) curl -s -X POST "$SB/mode/$1${2:+?hold_hours=$2}" ;;
+  llm)        curl -s -X POST "$SB/mode/llm?$Q${2:+&model=$2}" ;;
+  images)     curl -s -X POST "$SB/mode/images?$Q" ;;
   auto)       curl -s -X POST "$SB/auto" ;;
   status|"")  curl -s "$SB/" ;;
-  *) echo "usage: swap llm|images [hours] | auto | status"; exit 1 ;;
+  *) echo "usage: swap llm [qwen4|styletune|inkling|gptoss] | images | auto | status"; exit 1 ;;
 esac
 echo

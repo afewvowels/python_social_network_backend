@@ -3,17 +3,28 @@
   "default_mode": "llm",
   "settle_seconds": 5,
   "worlds": ["kooknet", "braintrust"],
-  "groups": {
-    "llm": {
-      "units": ["llama@qwen.service", "llama@inkling.service"],
-      "health": ["http://127.0.0.1:8080/health", "http://127.0.0.1:8090/health"],
-      "ready_timeout": 600
+  "llm": {
+    "models": {
+      "qwen4": "llama@qwen4.service",
+      "styletune": "llama@styletune.service",
+      "inkling": "llama@inkling.service",
+      "gptoss": "llama@gptoss.service"
     },
-    "images": {
-      "units": ["comfyui.service", "monolith-images.service"],
-      "health": ["http://127.0.0.1:8188/system_stats"],
-      "ready_timeout": 300
-    }
+    "aliases": {
+      "qwen/qwen4-35b-a3b": "qwen4",
+      "thinkingmachines/inkling-2-mini": "inkling",
+      "inkling-2-mini": "inkling",
+      "gpt-oss-120b": "gptoss",
+      "openai/gpt-oss-120b": "gptoss"
+    },
+    "default_model": "qwen4",
+    "health": ["http://127.0.0.1:8080/health"],
+    "ready_timeout": 600
+  },
+  "images": {
+    "units": ["comfyui.service", "monolith-images.service"],
+    "health": ["http://127.0.0.1:8188/api/system_stats"],
+    "ready_timeout": 300
   },
   "auto": {
     "enabled": false,

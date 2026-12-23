@@ -1,15 +1,16 @@
-"""Switchboard for monolith (the EVO-X3): one box, two jobs, swapped on demand.
+"""Switchboard for monolith (the EVO-X3): one box, one job at a time, swapped on demand.
 
-The box's 128 GB can't hold the LLMs and the big image models at once, so this runs either the
-"llm" group of systemd units or the "images" group, never both.
+monolith runs either ONE language model (a llama@<name> unit on port 8080) or the image group
+(ComfyUI + the photo worker), never two things at once. The switchboard decides which.
 
-  * On demand: clients POST /want/llm?minutes=10 before using the LLM. The call blocks until the
-    LLM servers are up (switching from images if needed) and holds the LLM for that long.
-    llm.py does this automatically when SWITCHBOARD_URL is set.
-  * Automatic: every 30 s, if nobody holds the LLM and photos are waiting in the queue, it switches
-    to images; when the queue is empty (or after max_images_minutes), it switches back.
-  * Manual: the `swap` command (POST /mode/llm or /mode/images) switches and pauses the automatic
-    rules for a while (default 2 h); `swap auto` resumes them.
+  * On demand: clients POST /want/llm?model=<name>&minutes=10 before using the LLM. The call
+    blocks until that model is up (swapping out images or another model if needed) and holds it
+    for that long. llm.py does this automatically when SWITCHBOARD_URL is set. Unknown or
+    OpenRouter-style names are looked up in "aliases"; if none matches, the current model is used.
+  * Automatic: every 30 s, if nobody holds the LLM and photos are waiting, it swaps to images;
+    when the queue is empty (or after max_images_minutes), it swaps back to the last model.
+  * Manual: `swap llm [model]`, `swap images` (pause the automatic rules for a while),
+    `swap auto`, `swap status`.
 
 Runs as root (it starts and stops systemd units). Settings in switchboard.json.
 """
@@ -24,11 +25,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 CFG = json.load(open(os.environ.get("SWITCHBOARD_CONFIG", os.path.join(os.path.dirname(__file__), "switchboard.json"))))
-STATE = os.environ.get("SWITCHBOARD_STATE", "/var/lib/switchboard/mode")
+STATE = os.environ.get("SWITCHBOARD_STATE", "/var/lib/switchboard/state.json")
+MODELS = CFG["llm"]["models"]                      # name -> systemd unit
+ALIASES = {k.lower(): v for k, v in CFG["llm"].get("aliases", {}).items()}
 
-lock = threading.Lock()          # one switch at a time
-s = {"mode": None, "since": 0.0, "llm_until": 0.0, "auto_paused_until": 0.0, "switching": None,
-     "pending": None, "empty_checks": 0, "last_error": None}
+lock = threading.Lock()          # one swap at a time
+s = {"mode": None, "model": CFG["llm"]["default_model"], "since": 0.0, "llm_until": 0.0,
+     "auto_paused_until": 0.0, "switching": None, "pending": None, "empty_checks": 0, "last_error": None}
 
 
 def log(*a):
@@ -47,47 +50,76 @@ def healthy(url, timeout=3):
         return False
 
 
-def group_up(name):
-    g = CFG["groups"][name]
-    return all(systemctl("is-active", u).stdout.strip() == "active" for u in g["units"]) and \
-        all(healthy(h) for h in g.get("health", []))
+def resolve(name):
+    """A client's model name -> one of ours, or None."""
+    if not name:
+        return None
+    n = name.lower()
+    return n if n in MODELS else ALIASES.get(n)
 
 
-def switch(target, why):
-    """Stop the other group, start `target`, wait until it answers. Caller holds `lock`."""
-    if s["mode"] == target and group_up(target):
+def job_units(mode, model):
+    return [MODELS[model]] if mode == "llm" else CFG["images"]["units"]
+
+
+def job_health(mode):
+    return CFG["llm"]["health"] if mode == "llm" else CFG["images"]["health"]
+
+
+def all_units():
+    return list(MODELS.values()) + CFG["images"]["units"]
+
+
+def job_up(mode, model):
+    return all(systemctl("is-active", u).stdout.strip() == "active" for u in job_units(mode, model)) and \
+        all(healthy(h) for h in job_health(mode))
+
+
+def save_state():
+    os.makedirs(os.path.dirname(STATE), exist_ok=True)
+    json.dump({"mode": s["mode"], "model": s["model"]}, open(STATE, "w"))
+
+
+def switch(mode, why, model=None):
+    """Make `mode` (and for llm, `model`) the one thing running. Caller holds `lock`."""
+    model = model or s["model"]
+    if s["mode"] == mode and (mode == "images" or s["model"] == model) and job_up(mode, model):
         return True
-    other = "images" if target == "llm" else "llm"
-    prev = s["mode"]
-    s["switching"] = target
-    log(f"switching to {target} ({why})")
+    prev = (s["mode"], s["model"])
+    label = f"llm/{model}" if mode == "llm" else "images"
+    s["switching"] = label
+    log(f"switching to {label} ({why})")
+    wanted = set(job_units(mode, model))
     try:
-        for u in CFG["groups"][other]["units"]:
-            systemctl("stop", u)
-        time.sleep(CFG.get("settle_seconds", 5))          # let the GPU memory come back
-        for u in CFG["groups"][target]["units"]:
+        for u in all_units():                          # everything else off first
+            if u not in wanted:
+                systemctl("stop", u)
+        time.sleep(CFG.get("settle_seconds", 5))       # let the memory come back
+        for u in job_units(mode, model):
             r = systemctl("start", u)
             if r.returncode:
                 raise RuntimeError(f"start {u}: {r.stderr.strip()}")
-        deadline = time.time() + CFG["groups"][target].get("ready_timeout", 600)
+        timeout = (CFG["llm"] if mode == "llm" else CFG["images"]).get("ready_timeout", 600)
+        deadline = time.time() + timeout
         while time.time() < deadline:
-            if group_up(target):
-                s.update(mode=target, since=time.time(), last_error=None, empty_checks=0)
-                os.makedirs(os.path.dirname(STATE), exist_ok=True)
-                open(STATE, "w").write(target)
-                log(f"{target} is up")
+            if job_up(mode, model):
+                s.update(mode=mode, since=time.time(), last_error=None, empty_checks=0)
+                if mode == "llm":
+                    s["model"] = model
+                save_state()
+                log(f"{label} is up")
                 return True
             time.sleep(3)
-        raise TimeoutError(f"{target} not healthy after {CFG['groups'][target].get('ready_timeout', 600)} s")
+        raise TimeoutError(f"{label} not healthy after {timeout} s")
     except Exception as e:
         s["last_error"] = str(e)
         log("SWITCH FAILED:", e)
-        for u in CFG["groups"][target]["units"]:       # don't leave the box with nothing running:
+        for u in job_units(mode, model):               # don't leave the box with nothing running:
             systemctl("stop", u)                         # put back whatever was there before
-        if prev and prev != target:
-            for u in CFG["groups"][prev]["units"]:
+        if prev[0] and prev != (mode, model if mode == "llm" else prev[1]):
+            for u in job_units(*prev):
                 systemctl("start", u)
-            log(f"restored {prev}")
+            log(f"restored {prev[0]}" + (f"/{prev[1]}" if prev[0] == "llm" else ""))
             s["since"] = time.time()                     # and don't retry right away
         return False
     finally:
@@ -108,8 +140,7 @@ def pending_photos():
         try:
             with psycopg.connect(f"{base}/{w}", connect_timeout=5) as c:
                 total += c.execute("SELECT count(*) FROM posts WHERE image_status = 'pending'").fetchone()[0]
-                t = c.execute("SELECT to_regclass('article_photos')").fetchone()[0]
-                if t:
+                if c.execute("SELECT to_regclass('article_photos')").fetchone()[0]:
                     total += c.execute("SELECT count(*) FROM article_photos WHERE status = 'pending'").fetchone()[0]
         except Exception as e:
             log(f"queue check failed for {w}: {e}")
@@ -139,11 +170,13 @@ def auto_loop():
 
 def status():
     now = time.time()
-    return {"mode": s["mode"], "switching": s["switching"], "for_minutes": round((now - s["since"]) / 60, 1),
+    return {"mode": s["mode"], "model": s["model"] if s["mode"] == "llm" else None,
+            "next_llm_model": s["model"], "switching": s["switching"],
+            "for_minutes": round((now - s["since"]) / 60, 1),
             "llm_held_minutes": max(0, round((s["llm_until"] - now) / 60, 1)),
             "auto": "paused" if now < s["auto_paused_until"] else ("on" if CFG["auto"].get("enabled", True) else "off"),
             "auto_paused_minutes": max(0, round((s["auto_paused_until"] - now) / 60, 1)),
-            "pending_photos": s["pending"], "last_error": s["last_error"]}
+            "pending_photos": s["pending"], "models": list(MODELS), "last_error": s["last_error"]}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -164,18 +197,20 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         u = urlparse(self.path)
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
-        if u.path == "/want/llm":          # a client is about to use the LLM: switch if needed, hold it
+        model = resolve(q.get("model"))
+        if q.get("model") and not model and u.path == "/mode/llm":
+            return self._send(400, {"error": f"unknown model {q['model']!r}", "models": list(MODELS)})
+        if u.path == "/want/llm":          # a client is about to use the LLM: swap if needed, hold it
             minutes = min(float(q.get("minutes", 10)), 240)
             s["llm_until"] = max(s["llm_until"], time.time() + minutes * 60)
             with lock:
-                ok = switch("llm", "requested by a client")
+                ok = switch("llm", f"requested by a client{' for ' + model if model else ''}", model)
             return self._send(200 if ok else 503, status())
-        if u.path in ("/mode/llm", "/mode/images"):      # manual: switch and pause the automatic rules
+        if u.path in ("/mode/llm", "/mode/images"):      # manual: swap and pause the automatic rules
             hours = float(q.get("hold_hours", CFG["auto"].get("manual_hold_hours", 2)))
             s["auto_paused_until"] = time.time() + hours * 3600
-            target = u.path.rsplit("/", 1)[1]
             with lock:
-                ok = switch(target, "manual")
+                ok = switch(u.path.rsplit("/", 1)[1], "manual", model)
             return self._send(200 if ok else 503, status())
         if u.path == "/auto":
             s["auto_paused_until"] = 0
@@ -184,8 +219,13 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
-    # Start in whatever was running last (default: the LLM).
-    start = open(STATE).read().strip() if os.path.exists(STATE) else CFG.get("default_mode", "llm")
+    # Start in whatever was running last (default: the LLM, default model).
+    if os.path.exists(STATE):
+        st = json.load(open(STATE))
+        s["model"] = st.get("model") if st.get("model") in MODELS else s["model"]
+        start = st.get("mode") or "llm"
+    else:
+        start = CFG.get("default_mode", "llm")
     with lock:
         switch(start, "startup")
     threading.Thread(target=auto_loop, daemon=True).start()

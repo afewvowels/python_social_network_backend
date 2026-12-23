@@ -1,0 +1,11 @@
+# All of monolith's LLMs behind one port (8080). Started and stopped by the switchboard
+# (the "llm" group); don't `enable` it.
+[Unit]
+Description=llama-swap (monolith LLMs, port 8080)
+After=network-online.target
+
+[Service]
+User=keith
+ExecStart=/usr/local/bin/llama-swap --config /etc/llama-swap.yaml --listen 0.0.0.0:8080
+Restart=on-failure
+RestartSec=10

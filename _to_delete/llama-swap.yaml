@@ -1,0 +1,34 @@
+# llama-swap: one address (port 8080) for every model on monolith. Clients pick a model by name
+# in the request ("model": "inkling-2-mini"); llama-swap starts its llama-server if needed and
+# stops whatever the group rules say must make room. Copy to /etc/llama-swap.yaml.
+#
+# Memory (128 GB): the everyday group fits together (~75-80 GB); gpt-oss-120b (~63 GB) runs alone.
+
+healthCheckTimeout: 600          # first load of a big model can take a few minutes
+
+macros:
+  server: /home/keith/llama.cpp/build/bin/llama-server --host 127.0.0.1 --port ${PORT} -ngl 999 --jinja
+
+models:
+  qwen4:
+    # Put the exact repo:quant you downloaded (same string as your -hf flag, so it uses the cache).
+    cmd: ${server} -c 32768 -hf <your-qwen4-35b-a3b-repo>:<quant>
+    aliases: [qwen/qwen4-35b-a3b]          # the OpenRouter name, so world.yaml works either way
+  qwen4-styletune:
+    cmd: ${server} -c 32768 -hf bartowski/Gryphe_Qwen4-35B-A3B-StyleTune-GGUF:Q5_K_M
+  inkling-2-mini:
+    cmd: ${server} -c 32768 -hf ggml-org/Inkling-2-Mini-GGUF:Q8_0
+    aliases: [thinkingmachines/inkling-2-mini]
+  gpt-oss-120b:
+    cmd: ${server} -c 32768 -hf ggml-org/gpt-oss-120b-GGUF
+    aliases: [openai/gpt-oss-120b]
+
+groups:
+  everyday:              # these stay loaded together once used
+    swap: false
+    exclusive: true      # loading one of them unloads the big group
+    members: [qwen4, qwen4-styletune, inkling-2-mini]
+  big:
+    swap: true
+    exclusive: true      # gpt-oss gets the box to itself
+    members: [gpt-oss-120b]

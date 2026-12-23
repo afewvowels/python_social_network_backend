@@ -29,7 +29,7 @@ NEGATIVE = "text, watermark, logo, blurry, deformed, extra fingers, lowres, nude
 def choices(url, node, field):
     """File names a ComfyUI loader node offers (handles both of ComfyUI's list formats)."""
     try:
-        spec = json.loads(comfy(url, f"/object_info/{node}"))[node]["input"]["required"][field]
+        spec = json.loads(comfy(url, f"/api/object_info/{node}"))[node]["input"]["required"][field]
     except (urllib.error.HTTPError, KeyError):
         return []
     return spec[0] if isinstance(spec[0], list) else spec[1].get("options", [])
@@ -38,7 +38,7 @@ def choices(url, node, field):
 def is_sd15(url, name):
     """SD 1.x wants 512 px. Goes by the file's own metadata, then its name."""
     try:
-        meta = json.loads(comfy(url, "/view_metadata/checkpoints?" + urllib.parse.urlencode({"filename": name})))
+        meta = json.loads(comfy(url, "/api/view_metadata/checkpoints?" + urllib.parse.urlencode({"filename": name})))
         arch = str(meta.get("modelspec.architecture") or meta.get("ss_base_model_version") or "").lower()
         if arch:
             return "v1" in arch and "xl" not in arch
@@ -59,7 +59,7 @@ def main():
     args = ap.parse_args()
     url = args.comfy.rstrip("/")
     try:
-        comfy(url, "/system_stats")
+        comfy(url, "/api/system_stats")
     except Exception as e:
         raise SystemExit(f"ComfyUI isn't answering at {url}: {e}")
 

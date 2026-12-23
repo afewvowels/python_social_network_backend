@@ -185,14 +185,14 @@ def comfy(url, path, data=None):
 
 
 def submit(url, wf):
-    return json.loads(comfy(url, "/prompt", {"prompt": wf, "client_id": str(uuid.uuid4())}))["prompt_id"]
+    return json.loads(comfy(url, "/api/prompt", {"prompt": wf, "client_id": str(uuid.uuid4())}))["prompt_id"]
 
 
 def wait(url, pid, timeout=900):
     """Wait for a queued prompt to finish; returns its history entry, raises if ComfyUI reported an error."""
     t0 = time.time()
     while time.time() - t0 < timeout:
-        hist = json.loads(comfy(url, f"/history/{pid}"))
+        hist = json.loads(comfy(url, f"/api/history/{pid}"))
         if pid in hist:
             entry = hist[pid]
             status = entry.get("status", {})
@@ -208,7 +208,7 @@ def first_image(url, entry):
     for node in entry["outputs"].values():
         for img in node.get("images", []):
             q = urllib.parse.urlencode({"filename": img["filename"], "subfolder": img["subfolder"], "type": img["type"]})
-            return comfy(url, f"/view?{q}")
+            return comfy(url, f"/api/view?{q}")
     raise RuntimeError(f"ComfyUI finished without an image: {entry.get('status')}")
 
 
@@ -246,7 +246,7 @@ def flux_batch_ready(url):
     global _batch_ok
     if _batch_ok is None:
         try:
-            _batch_ok = bool(json.loads(comfy(url, "/object_info/KooknetSaveConditioning")))
+            _batch_ok = bool(json.loads(comfy(url, "/api/object_info/KooknetSaveConditioning")))
         except Exception:
             _batch_ok = False
         if not _batch_ok:
@@ -306,7 +306,7 @@ def chunks(xs, n):
 
 def comfy_ready(url):
     try:
-        comfy(url, "/system_stats")
+        comfy(url, "/api/system_stats")
         return True
     except Exception:
         return False

@@ -18,21 +18,26 @@ class Reply:
 
 ALWAYS_THINKS: set[str] = set()
 _held_until = 0.0
+_held_model = None
 
 
-def hold_llm(minutes: float = 15) -> None:
-    """If SWITCHBOARD_URL is set (monolith swaps its LLMs and image models), ask it to have the LLM up
-    and keep it for a while. Blocks while it switches; re-asks at most every few minutes."""
-    global _held_until
+def hold_llm(model: str, minutes: float = 15) -> None:
+    """If SWITCHBOARD_URL is set (monolith runs one model or the image models at a time), ask it to
+    have this model up and keep it for a while. Blocks while it swaps; re-asks every few minutes,
+    or right away when the model changes."""
+    global _held_until, _held_model
     url = os.environ.get("SWITCHBOARD_URL")
-    if not url or time.time() < _held_until:
+    if not url or (time.time() < _held_until and model == _held_model):
         return
+    import urllib.parse
     import urllib.request
-    req = urllib.request.Request(f"{url.rstrip('/')}/want/llm?minutes={minutes}", data=b"", method="POST")
+    q = urllib.parse.urlencode({"minutes": minutes, "model": model})
+    req = urllib.request.Request(f"{url.rstrip('/')}/want/llm?{q}", data=b"", method="POST")
     try:
         with urllib.request.urlopen(req, timeout=900) as r:
             r.read()
         _held_until = time.time() + minutes * 60 / 2
+        _held_model = model
     except Exception as e:
         print(f"  (switchboard: couldn't get the LLM: {e}; trying anyway)")
         _held_until = time.time() + 60
@@ -50,7 +55,7 @@ class LLM:
              max_tokens: int = 400, reasoning: str = "none") -> Reply:
         # Some models always think and can't switch it off (gpt-oss, GPT-6.3); use their lowest setting.
         # Models that turn out to require it get remembered after the first refusal.
-        hold_llm()
+        hold_llm(model)
         always_thinks = "gpt-oss" in model or "gpt-6.3" in model or model in ALWAYS_THINKS
         if reasoning == "none" and always_thinks:
             reasoning = "low"
