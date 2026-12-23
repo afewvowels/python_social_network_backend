@@ -7,6 +7,6 @@ After=network-online.target
 [Service]
 User=keith
 WorkingDirectory=/home/keith/ComfyUI
-ExecStart=/home/keith/ComfyUI/.venv/bin/python main.py --listen 127.0.0.1 --port 8188
+ExecStart=/home/keith/ComfyUI/.venv/bin/python main.py --listen 0.0.0.0 --port 8188
 Restart=on-failure
 RestartSec=10
