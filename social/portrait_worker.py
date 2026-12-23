@@ -20,7 +20,7 @@ import time
 import psycopg
 
 from image_worker import (FLUX_FILES, chunks, flux_batch_ready, flux_workflow, render, render_flux_batch,
-                          to_jpeg, workflow)
+                          OUTPUT, image_mime, to_jpeg, workflow)
 
 NEGATIVE = ("text, words, letters, watermark, logo, signature, frame, border, multiple people, two faces, "
             "extra fingers, deformed, cartoon, illustration, painting, anime, 3d render, cgi, plastic skin, "
@@ -74,12 +74,14 @@ def main():
     ap.add_argument("--cfg", type=float, default=5.0)
     ap.add_argument("--size", type=int, default=1024)
     ap.add_argument("--quality", type=int, default=88)
+    ap.add_argument("--format", choices=["webp", "jpeg"], default="webp", help="how portraits are stored (default webp)")
     ap.add_argument("--batch", type=int, default=16, help="FLUX: candidates per two-pass batch (1 = no batching)")
     args = ap.parse_args()
     if args.flux_unet:
         FLUX_FILES["unet"] = args.flux_unet
     if args.flux_clip:
         FLUX_FILES["clip"] = args.flux_clip
+    OUTPUT["format"] = args.format
 
     url = os.environ.get(f"DATABASE_URL_{args.world.upper()}") or os.environ["DATABASE_URL"].rstrip("/") + "/" + args.world
     with psycopg.connect(url) as conn:
@@ -133,8 +135,8 @@ def main():
             jpg = to_jpeg(res, args.quality)
             # The saved workflow is the equivalent single-image one, so a portrait can be reproduced exactly.
             conn.execute("""INSERT INTO portraits (persona_id, seed, prompt, negative, checkpoint, workflow, mime, data)
-                            VALUES (%s, %s, %s, %s, %s, %s, 'image/jpeg', %s)""",
-                         (j["pid"], j["seed"], j["prompt"], j["negative"], model, json.dumps(j["wf"]), jpg))
+                            VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
+                         (j["pid"], j["seed"], j["prompt"], j["negative"], model, json.dumps(j["wf"]), image_mime(), jpg))
             conn.commit()
             print(f"@{j['handle']} {args.engine} seed {j['seed']}: {secs:.1f}s, {len(jpg) // 1024} KB", flush=True)
         if jobs:

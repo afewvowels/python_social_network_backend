@@ -34,13 +34,29 @@ import uuid
 import psycopg
 
 
-def to_jpeg(png_bytes, quality):
-    """PNG from ComfyUI -> JPEG, about 5x smaller. Phone photos are JPEGs anyway."""
-    from PIL import Image   # comes with ComfyUI
+OUTPUT = {"format": "webp"}      # set from --format; WebP is ~25-35% smaller than JPEG at the same look
+
+
+def image_mime():
+    return "image/webp" if OUTPUT["format"] == "webp" else "image/jpeg"
+
+
+def encode_image(png_bytes, quality):
+    """PNG from ComfyUI -> WebP (default) or JPEG, several times smaller."""
+    from PIL import Image, features   # comes with ComfyUI
+    if OUTPUT["format"] == "webp" and not features.check("webp"):
+        print("NOTE: this Pillow has no WebP support; saving JPEG instead", flush=True)
+        OUTPUT["format"] = "jpeg"
     img = Image.open(io.BytesIO(png_bytes)).convert("RGB")
     out = io.BytesIO()
-    img.save(out, format="JPEG", quality=quality, optimize=True, progressive=True)
+    if OUTPUT["format"] == "webp":
+        img.save(out, format="WEBP", quality=quality, method=6)
+    else:
+        img.save(out, format="JPEG", quality=quality, optimize=True, progressive=True)
     return out.getvalue()
+
+
+to_jpeg = encode_image   # old name, still imported elsewhere
 
 
 # ---------------------------------------------------------------- prompts
@@ -381,10 +397,10 @@ def db_url(world):
 def save_image(conn, post_id, variant, jpg, model, secs):
     with conn.cursor() as cur:
         cur.execute("""INSERT INTO images (post_id, variant, mime, data, model, seconds)
-                       VALUES (%s, %s, 'image/jpeg', %s, %s, %s)
-                       ON CONFLICT (post_id, variant) DO UPDATE SET data = EXCLUDED.data, model = EXCLUDED.model,
+                       VALUES (%s, %s, %s, %s, %s, %s)
+                       ON CONFLICT (post_id, variant) DO UPDATE SET mime = EXCLUDED.mime, data = EXCLUDED.data, model = EXCLUDED.model,
                        seconds = EXCLUDED.seconds, created_at = now()""",
-                    (post_id, variant, jpg, model, secs))
+                    (post_id, variant, image_mime(), jpg, model, secs))
 
 
 def size_for(post_id):
@@ -494,8 +510,8 @@ def run_articles(world, args):
                     print(f"[{world}] herald photo {pid} FAILED: {res}", flush=True)
                     continue
                 jpg = to_jpeg(res, args.quality)
-                conn.execute("""UPDATE article_photos SET status = 'done', mime = 'image/jpeg', data = %s, model = %s,
-                                seconds = %s WHERE id = %s""", (jpg, model_name(args), secs, pid))
+                conn.execute("""UPDATE article_photos SET status = 'done', mime = %s, data = %s, model = %s,
+                                seconds = %s WHERE id = %s""", (image_mime(), jpg, model_name(args), secs, pid))
                 conn.commit()
                 done += 1
                 print(f"[{world}] herald photo {pid} {style} {secs:.1f}s {len(jpg) // 1024} KB  {prompt[:60]}", flush=True)
@@ -546,7 +562,8 @@ def main():
     ap.add_argument("--flux-steps", type=int, default=4, help="FLUX klein distilled steps")
     ap.add_argument("--batch", type=int, default=16,
                     help="FLUX: prompts per two-pass batch (1 = no batching)")
-    ap.add_argument("--quality", type=int, default=85, help="JPEG quality (1-95)")
+    ap.add_argument("--quality", type=int, default=85, help="image quality (1-95)")
+    ap.add_argument("--format", choices=["webp", "jpeg"], default="webp", help="how photos are stored (default webp)")
     ap.add_argument("--backfill", action="store_true",
                     help="render this engine's version of existing post photos that don't have one, then exit")
     ap.add_argument("--limit", type=int, default=100000, help="max photos per world for --backfill")
@@ -558,6 +575,7 @@ def main():
     if args.flux_clip:
         FLUX_FILES["clip"] = args.flux_clip
     FLUX3_FILES.update(FLUX3_VARIANTS[args.flux3_variant])
+    OUTPUT["format"] = args.format
     worlds = [w.strip() for w in args.worlds.split(",") if w.strip()]
 
     if args.retry_failed:
