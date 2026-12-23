@@ -6,6 +6,7 @@ Runs on the GPU machine (the RTX 4060 tower). Standalone on purpose: only needs 
 Two engines, so they can be compared side by side in the feed:
   --engine sdxl         SDXL checkpoint (default; what the systemd service runs)
   --engine flux2-klein  FLUX.2 [klein] 4B, distilled, 4 steps
+  --engine flux3-klein  FLUX 3 Image Klein 5.6B, distilled, 16 steps, with BFL's prompt upsampler
 
   export DATABASE_URL="postgresql://social:<password>@<pi-ip>:5432"
   python image_worker.py --worlds kooknet                        # forever: render pending photos (SDXL)
@@ -158,6 +159,44 @@ def flux_workflow(positive, seed, width, height, steps=4, files=FLUX_FILES):
     }
 
 
+# ---------------------------------------------------------------- FLUX 3 Image Klein
+#
+# BFL's own ComfyUI workflow (social/workflows/flux3_klein_t2i.json, exported in API format from
+# monolith): a Qwen3.5 9B prompt upsampler rewrites the prompt into a detailed caption, then the
+# 5.6B distilled model draws it in 16 steps at cfg 1. We fill in the prompt, seed and size.
+FLUX3_TEMPLATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "workflows", "flux3_klein_t2i.json")
+FLUX3_VARIANTS = {   # bf16 for monolith; int8 for 8 GB cards (the tower) and GPUs without FP8
+    "bf16": {"unet": "flux3-image-klein-bf16.safetensors", "clip": "qwen3vl_4b_bf16.safetensors",
+             "upsampler": "qwen3.5_9b_flux3_prompt_upsampler_bf16.safetensors"},
+    "int8": {"unet": "flux3-image-klein-int8-convrot.safetensors", "clip": "qwen3vl_4b_int8_convrot.safetensors",
+             "upsampler": "qwen3.5_9b_flux3_prompt_upsampler_int8_convrot.safetensors"},
+}
+FLUX3_FILES = dict(FLUX3_VARIANTS["bf16"])
+_flux3_template = None
+
+
+def flux3_workflow(text, seed, width, height, steps=16, upsample=True, files=FLUX3_FILES):
+    global _flux3_template
+    if _flux3_template is None:
+        with open(FLUX3_TEMPLATE) as f:
+            _flux3_template = json.load(f)
+    wf = json.loads(json.dumps(_flux3_template))           # fresh copy per photo
+    seed %= 2 ** 50
+    wf.pop("19", None)                                       # its resolution picker; we set the size directly
+    wf["25"]["inputs"].update(width=width, height=height)    # (empty) bounding-box layer
+    wf["28"]["inputs"]["value"] = text
+    wf["127:116"]["inputs"]["switch"] = upsample
+    wf["127:111"]["inputs"]["sampling_mode.seed"] = seed
+    wf["127:112"]["inputs"]["clip_name"] = files["upsampler"]
+    wf["128:101"]["inputs"]["unet_name"] = files["unet"]
+    wf["128:102"]["inputs"]["clip_name"] = files["clip"]
+    wf["128:106"]["inputs"].update(width=width, height=height)
+    wf["128:107"]["inputs"].update(seed=seed, steps=steps)
+    wf["128:132"]["inputs"].update(width=width, height=height)
+    wf["9"]["inputs"]["filename_prefix"] = "kooknet_flux3"
+    return wf
+
+
 def flux_text(prompt, style):
     rules = (FLUX_NEWS_RULES if style in ("staff", "archive")
              else FLUX_ILLUSTRATION_RULES if style == "illustration" else FLUX_RULES)
@@ -165,6 +204,9 @@ def flux_text(prompt, style):
 
 
 def build_post_workflow(engine, prompt, style, seed, width, height, args):
+    if engine == "flux3-klein":
+        return (flux3_workflow(flux_text(prompt, style), seed, width, height, upsample=args.flux3_upsample),
+                FLUX3_FILES["unet"])
     if engine == "flux2-klein":
         return flux_workflow(flux_text(prompt, style), seed, width, height, steps=args.flux_steps), FLUX_FILES["unet"]
     pre, neg_extra = STYLES.get(style, STYLES["phone"])
@@ -379,7 +421,7 @@ def render_posts(items, args, size_fn=None, salt=0):
 
 
 def model_name(args):
-    return FLUX_FILES["unet"] if args.engine == "flux2-klein" else args.checkpoint
+    return {"flux2-klein": FLUX_FILES["unet"], "flux3-klein": FLUX3_FILES["unet"]}.get(args.engine, args.checkpoint)
 
 
 def by_model(rows, models, args):
@@ -390,7 +432,7 @@ def by_model(rows, models, args):
         groups.setdefault(models.get(persona_id), []).append((post_id, prompt, style))
     for model, items in groups.items():
         a = argparse.Namespace(**vars(args))
-        if model == "flux2-klein":
+        if model in ("flux2-klein", "flux3-klein"):
             a.engine = model
         elif model:
             a.engine, a.checkpoint = "sdxl", model
@@ -406,7 +448,7 @@ def run_world(world, args):
         while True:
             models = dict(conn.execute("SELECT id, sheet->>'image_model' FROM personas "
                                        "WHERE COALESCE(sheet->>'image_model', '') <> ''").fetchall())
-            per_claim = args.batch if args.engine == "flux2-klein" or models else 1
+            per_claim = args.batch if args.engine in ("flux2-klein", "flux3-klein") or models else 1
             with conn.cursor() as cur:
                 # SKIP LOCKED lets several GPU workers share the queue.
                 cur.execute("""UPDATE posts SET image_status = 'rendering'
@@ -491,11 +533,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--worlds", default="kooknet")
     ap.add_argument("--comfy", default="http://127.0.0.1:8188")
-    ap.add_argument("--engine", choices=["sdxl", "flux2-klein"], default="sdxl")
+    ap.add_argument("--engine", choices=["sdxl", "flux2-klein", "flux3-klein"], default="sdxl")
+    ap.add_argument("--flux3-variant", choices=list(FLUX3_VARIANTS), default="bf16",
+                    help="FLUX 3 Image Klein files: bf16 (monolith) or int8 (8 GB cards)")
+    ap.add_argument("--flux3-upsample", action=argparse.BooleanOptionalAction, default=True,
+                    help="run BFL's prompt upsampler first (recommended; --no-flux3-upsample skips it)")
     ap.add_argument("--checkpoint", default="sd_xl_base_1.0.safetensors", help="SDXL checkpoint")
     ap.add_argument("--steps", type=int, default=24, help="SDXL steps")
     ap.add_argument("--cfg", type=float, default=4.5, help="SDXL cfg: lower = looser, more snapshot-like")
     ap.add_argument("--flux-unet", default=None, help="FLUX diffusion model file (default flux-2-klein-4b-fp8.safetensors)")
+    ap.add_argument("--flux-clip", default=None, help="FLUX text encoder file (default qwen_3_4b.safetensors; the 9B model uses qwen_3_8b_fp8mixed.safetensors)")
     ap.add_argument("--flux-steps", type=int, default=4, help="FLUX klein distilled steps")
     ap.add_argument("--batch", type=int, default=16,
                     help="FLUX: prompts per two-pass batch (1 = no batching)")
@@ -508,6 +555,9 @@ def main():
     args = ap.parse_args()
     if args.flux_unet:
         FLUX_FILES["unet"] = args.flux_unet
+    if args.flux_clip:
+        FLUX_FILES["clip"] = args.flux_clip
+    FLUX3_FILES.update(FLUX3_VARIANTS[args.flux3_variant])
     worlds = [w.strip() for w in args.worlds.split(",") if w.strip()]
 
     if args.retry_failed:

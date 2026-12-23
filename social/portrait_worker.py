@@ -69,6 +69,7 @@ def main():
     ap.add_argument("--checkpoint", default="sd_xl_base_1.0.safetensors", help="SDXL checkpoint")
     ap.add_argument("--steps", type=int, default=28, help="SDXL steps")
     ap.add_argument("--flux-unet", default=None, help="FLUX diffusion model file (default flux-2-klein-4b-fp8.safetensors)")
+    ap.add_argument("--flux-clip", default=None, help="FLUX text encoder file (default qwen_3_4b.safetensors; the 9B model uses qwen_3_8b_fp8mixed.safetensors)")
     ap.add_argument("--flux-steps", type=int, default=4)
     ap.add_argument("--cfg", type=float, default=5.0)
     ap.add_argument("--size", type=int, default=1024)
@@ -77,6 +78,8 @@ def main():
     args = ap.parse_args()
     if args.flux_unet:
         FLUX_FILES["unet"] = args.flux_unet
+    if args.flux_clip:
+        FLUX_FILES["clip"] = args.flux_clip
 
     url = os.environ.get(f"DATABASE_URL_{args.world.upper()}") or os.environ["DATABASE_URL"].rstrip("/") + "/" + args.world
     with psycopg.connect(url) as conn:
