@@ -35,7 +35,7 @@ FAMILIES = {
 }
 LABEL = {"flux2": "FLUX.2", "flux1": "FLUX.1", "chroma": "Chroma", "sd3": "SD3", "sdxl": "SDXL",
          "sd15": "SD1.5", "svd": "Stable Video"}
-SKIP_WORDS = ("nsfw",)
+SKIP_WORDS = ("nsfw", ".vae.", "_vae.")
 
 
 def keys(path, limit=4000):
@@ -71,6 +71,84 @@ def family(path):
     return None
 
 
+class Graph:
+    """Tiny builder for ComfyUI's workflow format (what the UI saves and loads)."""
+    def __init__(self):
+        self.nodes, self.links = [], []
+
+    def add(self, type_, widgets, inputs=(), outputs=(), pos=(0, 0), size=(320, 120)):
+        n = {"id": len(self.nodes) + 1, "type": type_, "pos": list(pos), "size": list(size), "flags": {},
+             "order": len(self.nodes), "mode": 0, "properties": {"Node name for S&R": type_},
+             "inputs": [{"name": nm, "type": t, "link": None} for nm, t in inputs],
+             "outputs": [{"name": nm, "type": t, "links": [], "slot_index": i} for i, (nm, t) in enumerate(outputs)],
+             "widgets_values": list(widgets)}
+        self.nodes.append(n)
+        return n
+
+    def link(self, src, out_slot, dst, in_name):
+        i = next(k for k, x in enumerate(dst["inputs"]) if x["name"] == in_name)
+        lid = len(self.links) + 1
+        t = src["outputs"][out_slot]["type"]
+        self.links.append([lid, src["id"], out_slot, dst["id"], i, t])
+        src["outputs"][out_slot]["links"].append(lid)
+        dst["inputs"][i]["link"] = lid
+
+    def json(self):
+        return {"last_node_id": len(self.nodes), "last_link_id": len(self.links), "nodes": self.nodes,
+                "links": self.links, "groups": [], "config": {}, "extra": {}, "version": 0.4}
+
+
+PROMPT = ("A photo of an old brick main street in a small river town on a gray autumn morning, "
+          "a little fog, parked cars, power lines")
+NEGATIVE = "blurry, watermark, text, logo, deformed, extra fingers"
+
+
+def text_to_image(ckpt, w, h, steps, cfg, sampler, scheduler, sd3=False):
+    g = Graph()
+    load = g.add("CheckpointLoaderSimple", [ckpt], outputs=[("MODEL", "MODEL"), ("CLIP", "CLIP"), ("VAE", "VAE")], pos=(40, 200))
+    pos = g.add("CLIPTextEncode", [PROMPT], [("clip", "CLIP")], [("CONDITIONING", "CONDITIONING")], (420, 80), (420, 180))
+    neg = g.add("CLIPTextEncode", [NEGATIVE], [("clip", "CLIP")], [("CONDITIONING", "CONDITIONING")], (420, 320), (420, 120))
+    lat = g.add("EmptySD3LatentImage" if sd3 else "EmptyLatentImage", [w, h, 1], outputs=[("LATENT", "LATENT")], pos=(420, 500))
+    ks = g.add("KSampler", [0, "randomize", steps, cfg, sampler, scheduler, 1.0],
+               [("model", "MODEL"), ("positive", "CONDITIONING"), ("negative", "CONDITIONING"), ("latent_image", "LATENT")],
+               [("LATENT", "LATENT")], (900, 200), (320, 260))
+    dec = g.add("VAEDecode", [], [("samples", "LATENT"), ("vae", "VAE")], [("IMAGE", "IMAGE")], (1260, 200), (200, 60))
+    save = g.add("SaveImage", ["monolith"], [("images", "IMAGE")], pos=(1500, 200), size=(512, 512))
+    g.link(load, 0, ks, "model"); g.link(load, 1, pos, "clip"); g.link(load, 1, neg, "clip")
+    g.link(pos, 0, ks, "positive"); g.link(neg, 0, ks, "negative"); g.link(lat, 0, ks, "latent_image")
+    g.link(ks, 0, dec, "samples"); g.link(load, 2, dec, "vae"); g.link(dec, 0, save, "images")
+    return g.json()
+
+
+def image_to_video(ckpt):
+    """Stable Video Diffusion: animate a still (load an image, get a short clip as an animated WEBP)."""
+    g = Graph()
+    load = g.add("ImageOnlyCheckpointLoader", [ckpt], outputs=[("MODEL", "MODEL"), ("CLIP_VISION", "CLIP_VISION"), ("VAE", "VAE")], pos=(40, 200))
+    img = g.add("LoadImage", ["example.png", "image"], outputs=[("IMAGE", "IMAGE"), ("MASK", "MASK")], pos=(40, 420), size=(320, 320))
+    guide = g.add("VideoLinearCFGGuidance", [1.0], [("model", "MODEL")], [("MODEL", "MODEL")], (420, 80))
+    cond = g.add("SVD_img2vid_Conditioning", [1024, 576, 25, 127, 6, 0.0],
+                 [("clip_vision", "CLIP_VISION"), ("init_image", "IMAGE"), ("vae", "VAE")],
+                 [("positive", "CONDITIONING"), ("negative", "CONDITIONING"), ("latent", "LATENT")], (420, 260), (320, 240))
+    ks = g.add("KSampler", [0, "randomize", 20, 2.5, "euler", "karras", 1.0],
+               [("model", "MODEL"), ("positive", "CONDITIONING"), ("negative", "CONDITIONING"), ("latent_image", "LATENT")],
+               [("LATENT", "LATENT")], (820, 200), (320, 260))
+    dec = g.add("VAEDecode", [], [("samples", "LATENT"), ("vae", "VAE")], [("IMAGE", "IMAGE")], (1180, 200), (200, 60))
+    save = g.add("SaveAnimatedWEBP", ["monolith_video", 6.0, False, 85, "default"], [("images", "IMAGE")], pos=(1420, 200), size=(512, 400))
+    g.link(load, 0, guide, "model"); g.link(load, 1, cond, "clip_vision"); g.link(img, 0, cond, "init_image")
+    g.link(load, 2, cond, "vae"); g.link(guide, 0, ks, "model"); g.link(cond, 0, ks, "positive")
+    g.link(cond, 1, ks, "negative"); g.link(cond, 2, ks, "latent_image"); g.link(ks, 0, dec, "samples")
+    g.link(load, 2, dec, "vae"); g.link(dec, 0, save, "images")
+    return g.json()
+
+
+BUILT = {  # families we build directly (no reliable built-in template for these)
+    "sd15": lambda f: text_to_image(f, 512, 768, 25, 7.0, "dpmpp_2m", "karras"),
+    "sdxl": lambda f: text_to_image(f, 1024, 1024, 30, 6.0, "dpmpp_2m", "karras"),
+    "sd3":  lambda f: text_to_image(f, 1024, 1024, 28, 4.5, "dpmpp_2m", "sgm_uniform", sd3=True),
+    "svd":  image_to_video,
+}
+
+
 def find_templates():
     """ComfyUI's template JSONs (the comfyui-workflow-templates packages in its venv)."""
     out = {}
@@ -86,7 +164,7 @@ def find_templates():
 def pick_template(fam, templates):
     words, _ = FAMILIES[fam]
     for w in words:
-        hits = sorted(n for n in templates if w in n.lower() and not re.search(r"edit|inpaint|kontext|lora|control|redux|fill|depth|canny", n.lower()))
+        hits = sorted(n for n in templates if w in n.lower() and not re.search(r"edit|inpaint|kontext|lora|control|redux|fill|depth|canny|blur|upscale|wan|hunyuan|ltx|cosmos", n.lower()))
         if fam == "sd15":
             hits = [n for n in hits if n.lower() in ("default", "sd1.5", "sd15") or n.lower().startswith("default")]
         if hits:
@@ -148,7 +226,13 @@ def patch(wf, model_file, folder, fam):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--keys", help="print the first tensor names in a model file (to identify it)")
     a = ap.parse_args()
+    if a.keys:
+        k = sorted(keys(os.path.expanduser(a.keys), limit=10**6))
+        print(f"{len(k)} tensors; first 40:")
+        print("\n".join(k[:40]))
+        return
     templates = find_templates()
     if not templates:
         sys.exit("No ComfyUI templates found: run this with ComfyUI's own python (~/ComfyUI/.venv/bin/python).")
@@ -158,15 +242,20 @@ def main():
             path = os.path.join(MODELS, folder, f)
             fam = family(path)
             if any(s in f.lower() for s in SKIP_WORDS):
-                print(f"  skip  {folder}/{f}")
                 continue
-            tpl = pick_template(fam, templates) if fam else None
-            print(f"  {(LABEL.get(fam) or '?'):12} {folder}/{f}  ->  template: {tpl or '(none found)'}")
+            if fam in BUILT:
+                src, tpl = "built-in graph", True
+            else:
+                tpl = pick_template(fam, templates) if fam else None
+                src = f"template {tpl}" if tpl else "(no template found)"
+            print(f"  {(LABEL.get(fam) or '?'):12} {folder}/{f}  ->  {src if fam else 'unknown family: run with --keys'}")
             if a.list or not tpl:
                 continue
-            wf = json.load(open(templates[tpl]))
-            wf = copy.deepcopy(wf)
-            missing = patch(wf, f, folder, fam)
+            if fam in BUILT:
+                wf, missing = BUILT[fam](f), []
+            else:
+                wf = copy.deepcopy(json.load(open(templates[tpl])))
+                missing = patch(wf, f, folder, fam)
             name = f"Monolith - {LABEL[fam]} - {f.rsplit('.', 1)[0]}.json"
             json.dump(wf, open(os.path.join(OUT, name), "w"), indent=1)
             print(f"        saved {name}" + (f"   (still needs: {', '.join(sorted(set(missing)))})" if missing else ""))
