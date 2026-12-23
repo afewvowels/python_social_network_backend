@@ -242,7 +242,9 @@ def judge_image(llm, model, world, post, author, rng, reasoning):
     if world.get("photos_every_post"):
         return always_photo(llm, model, world, post, author, rng, reasoning)
     habit = int(author.get("photos", world.get("photos_default", 1)))
-    if rng.random() >= PHOTO_CHANCE.get(max(0, min(3, habit)), 0):
+    # photo_rate (world.yaml) scales every habit at once; capped so the model still gets the final say.
+    chance = min(0.95, PHOTO_CHANCE.get(max(0, min(3, habit)), 0) * float(world.get("photo_rate", 1.0)))
+    if rng.random() >= chance:
         return None
     evidence = post.get("mode") == "theory" or "Stranger" in str((author.get("interests") or {}))
     style = "evidence" if evidence and rng.random() < 0.5 else world.get("photo_style", "phone")

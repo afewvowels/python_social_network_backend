@@ -42,6 +42,10 @@ kook_bias:
   high: {everyday: 0.6, suspicious: 1.2, theory: 2}
 # Photo habit default (0-3) for personas without their own `photos:`
 photos_default: 1
+# Scales every persona's photo habit (1.0 = as set). The model still skips posts that wouldn't
+# naturally come with a picture (about half of those asked), so 3.0 lands near 30% of posts with a
+# photo (6 or so in 20). Raised from 1.0 on Dec 23, 2026: 2 in 20 felt too few.
+photo_rate: 3.0
 # Hearts: every post or reply earns its author this many hearts to give out (banked up to
 # hearts_cap). Personas can override with their own hearts_per_post (stingy or generous).
 hearts_per_post: 5

@@ -9,7 +9,7 @@ decides which and swaps them.
 | `llm/styletune` | `llama@styletune` (Gryphe Qwen4 StyleTune, Q5_K_M) | port 8080 |
 | `llm/inkling` | `llama@inkling` (Inkling 2 Mini, Q8_0) | port 8080 |
 | `llm/gptoss` | `llama@gptoss` (gpt-oss-120b) | port 8080 |
-| `images` | `comfyui` + `monolith-images` (FLUX.2 klein, full precision) | ComfyUI 8188 (whole home network) |
+| `images` | `comfyui` + `monolith-images` (FLUX.2 klein 4B, full precision; FLUX 3 Klein available with `--engine flux3-klein`) | ComfyUI 8188 (whole home network) |
 
 Every model uses port 8080, so clients never change their address, only the model name.
 

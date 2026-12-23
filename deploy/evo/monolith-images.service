@@ -10,6 +10,6 @@ User=keith
 WorkingDirectory=/home/keith/projects/python_social_network_backend/social
 EnvironmentFile=/home/keith/ComfyUI/worker.env
 Environment=PYTHONUNBUFFERED=1
-ExecStart=/home/keith/ComfyUI/.venv/bin/python image_worker.py --worlds kooknet,braintrust --engine flux3-klein --comfy http://127.0.0.1:8188
+ExecStart=/home/keith/ComfyUI/.venv/bin/python image_worker.py --worlds kooknet,braintrust --engine flux2-klein --flux-unet flux-2-klein-4b.safetensors --comfy http://127.0.0.1:8188
 Restart=on-failure
 RestartSec=10
