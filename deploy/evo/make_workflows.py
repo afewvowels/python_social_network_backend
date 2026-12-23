@@ -28,12 +28,13 @@ FAMILIES = {
     "flux2":   (["flux2_klein", "flux_2_klein", "flux2", "flux_2"], {"clip": "qwen_3_4b", "vae": "flux2-vae"}),
     "flux1":   (["flux_dev", "flux1_dev", "flux_schnell", "flux"], {"clip": "t5xxl", "vae": "ae"}),
     "chroma":  (["chroma"], {"clip": "t5xxl", "vae": "ae"}),
+    "krea2":   (["krea2_turbo_t2i", "krea2_turbo", "krea2", "krea_2"], {"clip": "qwen3vl", "vae": "qwen_image_vae"}),
     "sd3":     (["sd3_medium", "sd3.5", "sd3"], {}),
     "sdxl":    (["sdxl_simple", "sdxl"], {}),
     "sd15":    (["default", "sd1.5", "sd15"], {}),
     "svd":     (["svd", "stable_video", "image_to_video"], {}),
 }
-LABEL = {"flux2": "FLUX.2", "flux1": "FLUX.1", "chroma": "Chroma", "sd3": "SD3", "sdxl": "SDXL",
+LABEL = {"krea2": "Krea 2", "flux2": "FLUX.2", "flux1": "FLUX.1", "chroma": "Chroma", "sd3": "SD3", "sdxl": "SDXL",
          "sd15": "SD1.5", "svd": "Stable Video"}
 SKIP_WORDS = ("nsfw", ".vae.", "_vae.")
 
@@ -57,6 +58,8 @@ def family(path):
         return "sd15" if path.endswith(".ckpt") else None
     k = keys(path)
     j = " ".join(k)
+    if "blocks.0.attn.wq.weight" in k and "blocks.0.mod.lin" in k:      # Krea 2 (12B single-stream DiT)
+        return "krea2"
     if "distilled_guidance_layer" in j:
         return "chroma"
     if "joint_blocks" in j:
@@ -229,9 +232,20 @@ def main():
     ap.add_argument("--keys", help="print the first tensor names in a model file (to identify it)")
     a = ap.parse_args()
     if a.keys:
-        k = sorted(keys(os.path.expanduser(a.keys), limit=10**6))
-        print(f"{len(k)} tensors; first 40:")
-        print("\n".join(k[:40]))
+        path = os.path.expanduser(a.keys)
+        with open(path, "rb") as fh:
+            hdr = json.loads(fh.read(struct.unpack("<Q", fh.read(8))[0]))
+        meta = hdr.pop("__metadata__", {}) or {}
+        print(f"{len(hdr)} tensors, {os.path.getsize(path) / 1e9:.1f} GB")
+        print("metadata:")
+        for mk, mv in meta.items():
+            print(f"  {mk}: {str(mv)[:300]}")
+        blocks = {re.sub(r"\.\d+\.", ".N.", t) for t in hdr if re.match(r"\w*blocks\.\d+\.", t)}
+        nblocks = len({re.match(r"(\w*blocks\.\d+)\.", t).group(1) for t in hdr if re.match(r"\w*blocks\.\d+\.", t)})
+        print(f"{nblocks} blocks; per-block tensors: " + ", ".join(sorted(blocks)))
+        print("everything outside the blocks:")
+        for t in sorted(t for t in hdr if not re.match(r"\w*blocks\.\d+\.", t)):
+            print(f"  {t}  {hdr[t].get('dtype')} {hdr[t].get('shape')}")
         return
     templates = find_templates()
     if not templates:
