@@ -183,6 +183,18 @@ def prompts(job, world, by_handle, inputs):
     return system, user, t["words"]
 
 
+def served_model(base: str) -> str:
+    """What llama-server says it has loaded (its /v1/models id is the model file), or ''."""
+    import urllib.request
+    try:
+        with urllib.request.urlopen(base.rstrip("/") + "/models", timeout=10) as r:
+            data = json.loads(r.read())
+        ids = [m.get("id", "") for m in data.get("data", [])]
+        return ", ".join(i for i in ids if i)
+    except Exception:
+        return ""
+
+
 THINK = re.compile(r"<think>.*?</think>", re.S)
 
 
@@ -252,6 +264,7 @@ def run(args):
             if r.get("text"):
                 done.add((r["model"], r["job"]))
 
+    base = ""
     if args.dry_run:
         llm = FakeLLM()
     else:
@@ -268,12 +281,24 @@ def run(args):
         llm = LLM(base_url=base, api_key="local")
 
     print(f"{len(jobs)} posts x {len(models)} models -> {out}", flush=True)
+    served_by = dict(meta.get("served", {}))      # requested model -> what the server says it has loaded
     for model in models:
         todo = [j for j in jobs if (model, j["id"]) not in done]
         if not todo:
             continue
         print(f"\n== {model}: {len(todo)} to write", flush=True)
         for i, job in enumerate(todo, 1):
+            if i == 2 and not args.dry_run:
+                # The first request made the switchboard load this model; now check it really did.
+                served = served_model(base)
+                print(f"  server reports: {served or '(unknown)'}", flush=True)
+                clash = [m for m, s in served_by.items() if s and s == served and m != model]
+                if clash:
+                    raise SystemExit(f"\nThe server is still serving the same file as {clash[0]} ({served}). "
+                                     "The swap didn't happen (is something else holding port 8080?). Stopping.")
+                served_by[model] = served
+                meta["served"] = served_by
+                (out / "meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
             system, user, words = prompts(job, world, by_handle, inputs)
             rec = {"model": model, "job": job["id"], **job}
             try:
